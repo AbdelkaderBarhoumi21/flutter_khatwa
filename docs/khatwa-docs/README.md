@@ -23,6 +23,8 @@ Design: [Khatwa in Figma](https://www.figma.com/design/FwDwtmAkzZ7RmWXTcUtfK4/Kh
 
 In a hurry? Read 01, 02 and 05, then start doc 08.
 
+**Code to type by hand** (design system, architecture, startup) is in the folders next to this one: [project](../project/), [architecture](../architecture/), [design_system](../design_system/). Start at [docs/README.md](../README.md).
+
 ## How the docs refer to each other
 
 - **Rule IDs** such as `BOOK-3` or `PAY-2` come from doc 04. Put the ID in your test names, so a failing test tells you which rule broke.

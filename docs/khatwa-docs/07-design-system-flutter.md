@@ -1,5 +1,7 @@
 # 07. Design system in Flutter
 
+> **The full code is in [docs/design_system](../design_system/README.md)**: every token, the light and dark `ThemeData`, the responsive helpers and all 27 shared widgets, ready to type. This page is the short overview.
+
 Everything on the Figma page **Design System** has one matching place in code. When a designer says `brand/primary`, you type `colors.brandPrimary`.
 
 ## Colors
