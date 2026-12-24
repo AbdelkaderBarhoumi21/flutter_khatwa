@@ -45,7 +45,7 @@ lib/
     router/                    routes and the router provider
     shell/                     bottom nav frame, placeholder tab
   core/                        shared by all features, knows no feature
-    design_system/             tokens, theme, responsive, widgets
+    design_system/             tokens, icons, theme, widgets
     error/                     Failure, FailureView
     l10n/                      ARB files and the l10n extension
     network/                   Supabase client provider
@@ -107,7 +107,7 @@ Write a use case when an action **joins several repositories** or **holds a real
 1. A name says what it is: `holdExpiresAt`, not `date2`.
 2. A function does one thing. If you need "and" to describe it, split it.
 3. A `build` method longer than about 60 lines becomes smaller **widgets**, not `_buildX()` methods. Widgets can be `const` and rebuild alone.
-4. No raw numbers in widgets: `AppSpace.s16`, not `16`.
+4. No raw numbers in widgets: `AppSizes.w16` (scaled by flutter_screenutil), not `16`.
 5. No raw colors in widgets: `context.colors.brandPrimary`, not `Color(0xFF0B7A43)`.
 6. No text in widgets: `context.l10n.retry`, not `'Try again'`.
 7. Comments explain **why**, not what.

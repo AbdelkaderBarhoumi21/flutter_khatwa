@@ -1,12 +1,75 @@
-# 14. Gallery screen and checklist
+# 90. Barrel file, gallery and golden tests
+
+## Files
+| File | Status |
+|---|---|
+| `lib/core/design_system/design_system.dart` | new, type it **last** |
+| `lib/dev/design_system_gallery_screen.dart` | new, debug only |
+| `test/design_system/step_bars_golden_test.dart` | new (example) |
+
+## One import
+
+Screens write `import 'package:khatwa/core/design_system/design_system.dart';` and get everything. Inside the design system, files import each other with relative paths.
+
+### `lib/core/design_system/design_system.dart`
+
+```dart
+/// One import for the whole design system:
+///
+/// ```dart
+/// import 'package:khatwa/core/design_system/design_system.dart';
+/// ```
+library;
+
+export 'icons/app_icon.dart';
+export 'icons/app_icons.dart';
+export 'theme/app_color_scheme.dart';
+export 'theme/app_component_themes.dart';
+export 'theme/app_text_theme.dart';
+export 'theme/app_theme.dart';
+export 'theme/theme_context.dart';
+export 'tokens/app_colors.dart';
+export 'tokens/app_illustration_colors.dart';
+export 'tokens/app_layout.dart';
+export 'tokens/app_map_colors.dart';
+export 'tokens/app_motion.dart';
+export 'tokens/app_shadows.dart';
+export 'tokens/app_sizes.dart';
+export 'tokens/app_typography.dart';
+export 'widgets/brand/khatwa_logo.dart';
+export 'widgets/buttons/app_button.dart';
+export 'widgets/buttons/app_icon_button.dart';
+export 'widgets/call/call_button.dart';
+export 'widgets/cards/coach_card.dart';
+export 'widgets/chat/chat_bubble.dart';
+export 'widgets/chat/composer.dart';
+export 'widgets/component_palette.dart';
+export 'widgets/display/app_list_row.dart';
+export 'widgets/display/metric_tile.dart';
+export 'widgets/display/person_photo.dart';
+export 'widgets/display/progress_line.dart';
+export 'widgets/display/section_header.dart';
+export 'widgets/display/status_chip.dart';
+export 'widgets/display/step_bars.dart';
+export 'widgets/feedback/app_banner.dart';
+export 'widgets/feedback/skeleton_card.dart';
+export 'widgets/feedback/state_message.dart';
+export 'widgets/inputs/app_filter_chip.dart';
+export 'widgets/inputs/app_segmented.dart';
+export 'widgets/inputs/app_switch.dart';
+export 'widgets/inputs/app_text_field.dart';
+export 'widgets/inputs/choice_card.dart';
+export 'widgets/inputs/otp_input.dart';
+export 'widgets/navigation/app_bottom_nav.dart';
+export 'widgets/navigation/app_top_bar.dart';
+export 'widgets/navigation/home_app_bar.dart';
+```
 
 ## The gallery
 
-A developer screen that shows every shared widget, so you can put the phone next to Figma and compare. It has a dark mode switch and a button to flip to right-to-left. The route exists only in debug builds (`if (kDebugMode)` in `app_router.dart`).
+A developer screen that shows every shared widget, so you can put the phone next to Figma and compare. It has a dark mode switch and a button to flip to right-to-left. The route exists only in debug builds (`if (kDebugMode)` in `app_router.dart`). Its texts are not translated on purpose: users never see it.
 
-Its texts are not translated on purpose: users never see it.
-
-`lib/dev/design_system_gallery_screen.dart`
+### `lib/dev/design_system_gallery_screen.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -78,12 +141,13 @@ class _DesignSystemGalleryScreenState
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.s24),
+          padding: EdgeInsets.symmetric(vertical: AppSizes.h24),
           children: [
-            ResponsiveCenter(
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSizes.screenPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpace.s24,
+                spacing: AppSizes.h24,
                 children: [
                   AppListRow(
                     icon: AppIcons.info,
@@ -116,7 +180,7 @@ class _DesignSystemGalleryScreenState
                     onPressed: () {},
                   ),
                   Wrap(
-                    spacing: AppSpace.s8,
+                    spacing: AppSizes.w8,
                     children: [
                       for (final v in AppIconButtonVariant.values)
                         AppIconButton(
@@ -129,8 +193,8 @@ class _DesignSystemGalleryScreenState
                   ),
                   const _Title('Chips'),
                   Wrap(
-                    spacing: AppSpace.s8,
-                    runSpacing: AppSpace.s8,
+                    spacing: AppSizes.w8,
+                    runSpacing: AppSizes.h8,
                     children: [
                       for (final tone in StatusTone.values)
                         StatusChip(
@@ -141,7 +205,7 @@ class _DesignSystemGalleryScreenState
                     ],
                   ),
                   Wrap(
-                    spacing: AppSpace.s8,
+                    spacing: AppSizes.w8,
                     children: [
                       AppFilterChip(
                         label: 'All',
@@ -246,8 +310,8 @@ class _DesignSystemGalleryScreenState
                   ])
                     AppBanner(title: 'Title', message: 'Message', tone: tone),
                   const _Title('People and cards'),
-                  const Row(
-                    spacing: AppSpace.s12,
+                  Row(
+                    spacing: AppSizes.w12,
                     children: [
                       PersonAvatar(initial: 'Y', size: PersonPhotoSize.small),
                       PersonAvatar(initial: 'Y'),
@@ -300,9 +364,8 @@ class _DesignSystemGalleryScreenState
                     kind: StateMessageKind.warning,
                     title: 'You are offline',
                     message: 'Saved maps still work',
-                    actions: [AppButton(label: 'Try again', onPressed: () {})],
                   ),
-                  const SizedBox(height: AppSpace.s96),
+                  SizedBox(height: AppSizes.h96),
                 ],
               ),
             ),
@@ -333,13 +396,13 @@ class _HomeHeaderDemo extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.all(AppSpace.s16),
+      padding: EdgeInsets.all(AppSizes.r16),
       decoration: BoxDecoration(
         color: c.brandDeep,
-        borderRadius: AppRadius.xlAll,
+        borderRadius: AppSizes.borderRadiusXl,
       ),
       child: Column(
-        spacing: AppSpace.s24,
+        spacing: AppSizes.h24,
         children: [
           HomeAppBar(
             wordmark: 'khatwa',
@@ -373,10 +436,10 @@ class _CallDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpace.s24),
+      padding: EdgeInsets.all(AppSizes.r24),
       decoration: BoxDecoration(
         color: context.colors.fixedNight,
-        borderRadius: AppRadius.lgAll,
+        borderRadius: AppSizes.borderRadiusLg,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -403,58 +466,75 @@ class _CallDemo extends StatelessWidget {
 
 ## Golden tests
 
-Golden tests take a picture of a widget and fail when it changes. Make one per shared widget, in four versions: **light, dark, Arabic, and text at 130%**. That finds most design bugs before you open a screen.
+Golden tests take a picture of a widget and fail when it changes. Make one per shared widget, in four versions: **light, dark, Arabic, and text at 130%**.
+
+Widgets read `AppSizes`, so the test must start ScreenUtil with the design size, like the app does.
 
 ```dart
 // test/design_system/step_bars_golden_test.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khatwa/core/design_system/design_system.dart';
 
-Widget _frame(Widget child, {required ThemeData theme, TextDirection dir = TextDirection.ltr, double textScale = 1}) {
-  return MaterialApp(
-    theme: theme,
-    home: MediaQuery(
-      data: MediaQueryData(size: AppLayout.designSize, textScaler: TextScaler.linear(textScale)),
-      child: Directionality(
+Widget _frame(
+  Widget Function() child, {
+  required ThemeData Function() theme,
+  TextDirection dir = TextDirection.ltr,
+}) {
+  return ScreenUtilInit(
+    designSize: AppLayout.designSize,
+    minTextAdapt: true,
+    builder: (context, _) => MaterialApp(
+      theme: theme(),
+      home: Directionality(
         textDirection: dir,
-        child: Scaffold(body: Padding(padding: AppLayout.screenInsets, child: Center(child: child))),
+        child: Scaffold(
+          body: Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSizes.screenPadding),
+            child: Center(child: child()),
+          ),
+        ),
       ),
     ),
   );
 }
 
 void main() {
-  const bars = StepBars(filled: 4, semanticLabel: '4 of 7 days');
+  setUp(() {
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = AppLayout.designSize * 3;
+    view.devicePixelRatio = 3;
+  });
+
+  StepBars bars() => const StepBars(filled: 4, semanticLabel: '4 of 7 days');
 
   testWidgets('StepBars light', (tester) async {
-    await tester.pumpWidget(_frame(bars, theme: AppTheme.light()));
-    await expectLater(find.byType(StepBars), matchesGoldenFile('goldens/step_bars_light.png'));
+    await tester.pumpWidget(_frame(bars, theme: AppTheme.light));
+    await expectLater(
+      find.byType(StepBars),
+      matchesGoldenFile('goldens/step_bars_light.png'),
+    );
   });
 
   testWidgets('StepBars dark', (tester) async {
-    await tester.pumpWidget(_frame(bars, theme: AppTheme.dark()));
-    await expectLater(find.byType(StepBars), matchesGoldenFile('goldens/step_bars_dark.png'));
+    await tester.pumpWidget(_frame(bars, theme: AppTheme.dark));
+    await expectLater(
+      find.byType(StepBars),
+      matchesGoldenFile('goldens/step_bars_dark.png'),
+    );
   });
 
   testWidgets('StepBars Arabic', (tester) async {
-    await tester.pumpWidget(_frame(bars, theme: AppTheme.light(), dir: TextDirection.rtl));
-    await expectLater(find.byType(StepBars), matchesGoldenFile('goldens/step_bars_rtl.png'));
+    await tester.pumpWidget(
+      _frame(bars, theme: AppTheme.light, dir: TextDirection.rtl),
+    );
+    await expectLater(
+      find.byType(StepBars),
+      matchesGoldenFile('goldens/step_bars_rtl.png'),
+    );
   });
 }
 ```
 
-Create the pictures once with `flutter test --update-goldens`, check them by eye against Figma, then commit them. Tests load the fonts only if you add `flutter_test_config.dart` that loads Readex Pro; otherwise text appears as boxes, which is fine for layout checks.
-
-## Checklist before you call the design system done
-
-- [ ] Every color of the Figma table is in `AppColors.light` and `AppColors.dark`, and in `copyWith` and `lerp`.
-- [ ] The ten text styles match Figma (size, line height, weight).
-- [ ] Readex Pro shows on the first frame (no fallback font flash).
-- [ ] The logo SVG is in `assets/brand/` and colors correctly on white and on green.
-- [ ] Light and dark switch from the gallery, and the colors animate.
-- [ ] Every widget looks right in Arabic: icons that point flip, steps rise from the right, the progress line fills from the right.
-- [ ] Every widget looks right with text at 130%.
-- [ ] Every tappable widget is read correctly by VoiceOver and TalkBack.
-- [ ] No widget contains `Color(0x`, a raw `fontSize`, or a text in English.
-- [ ] `flutter analyze` shows no issues.
+The theme and the widget are passed as functions, so they are built inside `ScreenUtilInit`, after it is ready. Create the pictures once with `flutter test --update-goldens`, check them by eye against Figma, then commit them.

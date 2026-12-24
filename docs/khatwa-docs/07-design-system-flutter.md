@@ -1,6 +1,6 @@
 # 07. Design system in Flutter
 
-> **The full code is in [docs/design_system](../design_system/README.md)**: every token, the light and dark `ThemeData`, the responsive helpers and all 27 shared widgets, ready to type. This page is the short overview.
+> **The full code is in [docs/design_system](../design_system/00_README.md)**: every token, the light and dark `ThemeData`, `AppSizes` with flutter_screenutil, and one doc per Figma component (29), ready to type. This page is the short overview.
 
 Everything on the Figma page **Design System** has one matching place in code. When a designer says `brand/primary`, you type `colors.brandPrimary`.
 
@@ -108,25 +108,34 @@ In Flutter, `height` is line ÷ size: `TextStyle(fontSize: 24, height: 34 / 24, 
 
 Icons: Material Symbols Rounded, in 16, 20, 24, 40 and 64.
 
-## Numbers
+## Numbers: AppSizes with flutter_screenutil
+
+The Figma frame is 393 × 852. `ScreenUtilInit(designSize: Size(393, 852))` wraps the app, and every number lives in `AppSizes` as scaled getters:
+
+| You size... | Use |
+|---|---|
+| widths, horizontal padding, gaps in a `Row` | `AppSizes.w16` (`16.w`) |
+| heights, vertical padding, gaps in a `Column` | `AppSizes.h16` (`16.h`) |
+| radii, icons, circles, anything square | `AppSizes.r16` (`16.r`) |
+| font sizes | inside `AppTypography` (`14.sp`) |
+| lines and `radius/full` | `AppSizes.stroke1`, `AppSizes.radiusFull` (not scaled) |
 
 ```dart
-abstract final class AppSpace {
-  static const s2 = 2.0, s4 = 4.0, s8 = 8.0, s12 = 12.0, s16 = 16.0,
-      s20 = 20.0, s24 = 24.0, s32 = 32.0, s40 = 40.0, s64 = 64.0, s96 = 96.0;
-}
+abstract final class AppSizes {
+  static const double s16 = 16;
+  static double get w16 => s16.w;
+  static double get h16 => s16.h;
+  static double get r16 => s16.r;
 
-abstract final class AppRadius {
-  static const xs = 6.0, sm = 12.0, md = 16.0, lg = 20.0,
-      sheet = 28.0, xl = 32.0, full = 999.0;
-}
-
-abstract final class AppHeight {
-  static const button = 45.0, field = 52.0, iconButton = 44.0, chip = 28.0,
-      filterChip = 36.0, segmented = 44.0, navBar = 66.0, navItem = 50.0,
-      appBar = 48.0, composer = 56.0, otpCell = 56.0;
+  static double get screenPadding => w24;      // space/24
+  static double get buttonHeight => h45;       // height/button
+  static double get fieldHeight => h45;        // height/field (variable says 52, spec says 45)
+  static double get radiusLg => r20;           // radius/lg
+  static const double radiusFull = 999;        // radius/full
 }
 ```
+
+Full file and rules: [design_system/04](../design_system/04_app_sizes.md).
 
 Screen side padding is 24. The design is 393 wide, but do not write 345 for content. Let it stretch.
 
@@ -140,7 +149,7 @@ Build these first. Together they make most screens.
 
 | Figma component | Flutter widget | Options |
 |---|---|---|
-| Logo | `KhatwaLogo` | tone, layout |
+| Logo | `KhatwaLogo` | tone, size, layout (horizontal, stacked, mark only) |
 | Button | `AppButton` | style (primary, secondary, ghost, outline, danger, inverse, wallet), icon, `isLoading` |
 | Icon button | `AppIconButton` | style, icon, label for screen readers |
 | Bottom nav | `AppBottomNav` | current index |
@@ -155,8 +164,8 @@ Build these first. Together they make most screens.
 | Choice card | `ChoiceCard` | selected, value |
 | Text field | `AppTextField` | label, helper, error |
 | OTP cell | `OtpInput` | error |
-| Banner | `AppBanner` | info, warn, error, ok |
-| State message | `StateMessage` | empty, warning, error |
+| Banner | `AppBanner` | info, warn, error, ok. Neutral card, only the round icon is colored |
+| State message | `StateMessage` | empty, warning, error. No buttons: they go in the screen footer |
 | Skeleton card | `SkeletonCard` | coach, row |
 | Step bars | `StepBars` | filled 0 to 7, on deep |
 | Progress line | `ProgressLine` | value 0 to 1 |
@@ -184,15 +193,15 @@ class StepBars extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           for (var i = 1; i <= 7; i++) ...[
-            if (i > 1) const SizedBox(width: AppSpace.s8),
+            if (i > 1) SizedBox(width: AppSizes.w8),
             Expanded(
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                height: 8.0 + i * 4,
+                height: AppSizes.h8 + i * AppSizes.h4,
                 decoration: BoxDecoration(
                   color: i <= filled ? c.brandPrimary : c.borderHairline,
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
+                  borderRadius: AppSizes.borderRadiusXs,
                 ),
               ),
             ),

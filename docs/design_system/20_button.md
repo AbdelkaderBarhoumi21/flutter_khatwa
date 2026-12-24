@@ -1,37 +1,23 @@
-# 08. Buttons
+# 20. Button
 
-## `ComponentPalette`: colors of one variant
+Figma (Actions): *Height 45, radius full, padding 20, gap 8.*
 
-Buttons, chips, banners and call controls all have variants with a background and a foreground. Each variant enum returns a `ComponentPalette` (strategy pattern), so no widget has `if (style == ...)`.
+## Files
+| File | Status |
+|---|---|
+| `lib/core/design_system/widgets/buttons/app_button.dart` | new |
 
-`lib/core/design_system/widgets/component_palette.dart`
+## Figma spec
 
-```dart
-import 'package:flutter/widgets.dart';
-
-/// The colors of one variant of a component: background, foreground
-/// (text and icon) and an optional border.
-///
-/// Variant enums (`AppButtonVariant`, `StatusTone`, `CallButtonVariant`)
-/// return one of these from `palette(colors)`. Each variant owns its
-/// colors (strategy pattern), so widgets never `if` on a variant.
-@immutable
-class ComponentPalette {
-  const ComponentPalette({
-    required this.background,
-    required this.foreground,
-    this.border,
-  });
-
-  final Color background;
-  final Color foreground;
-  final Color? border;
-}
-```
-
-## `AppButton` (Figma: Button)
-
-Figma: *Height 45, radius full, padding 20, gap 8.* Icon 20, text Label 15.
+| Part | Value | Dart |
+|---|---|---|
+| Height | 45 | `AppSizes.buttonHeight` |
+| Radius | full | `StadiumBorder()` |
+| Side padding | 20 | `AppSizes.w20` |
+| Gap icon to text | 8 | `AppSizes.w8` |
+| Icon | 20 | `AppSizes.icon20` |
+| Text | Label 15 | `AppTypography.label15` |
+| Loading spinner | 20, stroke 2 | `AppSizes.icon20`, `AppSizes.stroke2` |
 
 | Figma `Style` | `AppButtonVariant` | Background | Text and icon |
 |---|---|---|---|
@@ -44,9 +30,14 @@ Figma: *Height 45, radius full, padding 20, gap 8.* Icon 20, text Label 15.
 | Wallet | `wallet` | `wallet/bg` | `wallet/on-bg` |
 | Disabled | `onPressed: null` | `bg/surface` | `text/muted` |
 
-It is built on Material's `FilledButton`, so press ripple, focus, keyboard and screen reader support come for free.
+## Why
+- **Built on `FilledButton`.** Press ripple, focus, keyboard and screen-reader support come for free.
+- **Variants are a strategy** (`ComponentPalette`, doc 10).
+- **`expand: true`** makes it full width (`double.infinity`), the Figma 345 px inside the screen padding.
+- **`isLoading`** keeps the size and shows a spinner, so the layout does not jump and the button cannot be tapped twice.
+- **One primary button per screen.** The second action is `secondary` or `ghost`.
 
-`lib/core/design_system/widgets/buttons/app_button.dart`
+### `lib/core/design_system/widgets/buttons/app_button.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -55,7 +46,6 @@ import '../../icons/app_icon.dart';
 import '../../theme/theme_context.dart';
 import '../../tokens/app_colors.dart';
 import '../../tokens/app_sizes.dart';
-import '../../tokens/app_spacing.dart';
 import '../../tokens/app_typography.dart';
 import '../component_palette.dart';
 
@@ -165,8 +155,8 @@ class AppButton extends StatelessWidget {
         foregroundColor: palette.foreground,
         disabledBackgroundColor: palette.background,
         disabledForegroundColor: palette.foreground,
-        minimumSize: const Size(AppHeight.button, AppHeight.button),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
+        minimumSize: Size(AppSizes.buttonHeight, AppSizes.buttonHeight),
+        padding: EdgeInsets.symmetric(horizontal: AppSizes.w20),
         shape: const StadiumBorder(),
         side: palette.border == null
             ? null
@@ -203,18 +193,18 @@ class _ButtonContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: AppSpace.s8,
+      spacing: AppSizes.w8,
       children: [
         if (isLoading)
           SizedBox.square(
-            dimension: AppIconSize.s20,
+            dimension: AppSizes.icon20,
             child: CircularProgressIndicator(
-              strokeWidth: AppStroke.s2,
+              strokeWidth: AppSizes.stroke2,
               color: color,
             ),
           )
         else if (icon != null)
-          AppIcon(icon!, size: AppIconSize.s20, color: color),
+          AppIcon(icon!, size: AppSizes.icon20, color: color),
         Flexible(
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
@@ -223,6 +213,8 @@ class _ButtonContent extends StatelessWidget {
   }
 }
 ```
+
+## Usage
 
 ```dart
 AppButton(
@@ -233,118 +225,3 @@ AppButton(
   expand: true,
 )
 ```
-
-**One primary button per screen.** The second action is `secondary` or `ghost`.
-
-## `AppIconButton` (Figma: Icon button)
-
-Figma: 44 × 44, radius 12, icon 20.
-
-| Figma `Style` | `AppIconButtonVariant` | Background | Icon |
-|---|---|---|---|
-| Surface | `surface` | `bg/surface` | `text/primary` |
-| Tint | `tint` | `brand/tint` | `brand/on-tint` |
-| Primary | `primary` | `brand/primary` | `brand/on-primary` |
-| Night | `night` | `fixed/night-raised` | `fixed/white` |
-
-`lib/core/design_system/widgets/buttons/app_icon_button.dart`
-
-```dart
-import 'package:flutter/material.dart';
-
-import '../../icons/app_icon.dart';
-import '../../theme/theme_context.dart';
-import '../../tokens/app_colors.dart';
-import '../../tokens/app_radius.dart';
-import '../../tokens/app_sizes.dart';
-import '../component_palette.dart';
-
-/// Figma Icon button `Style` property.
-enum AppIconButtonVariant {
-  /// `bg/surface`: back, close, share on white screens.
-  surface,
-
-  /// `brand/tint`: quiet green action.
-  tint,
-
-  /// `brand/primary`: strong green action.
-  primary,
-
-  /// `fixed/night-raised`: on camera and call screens.
-  night;
-
-  ComponentPalette palette(AppColors c) {
-    return switch (this) {
-      surface => ComponentPalette(
-        background: c.bgSurface,
-        foreground: c.textPrimary,
-      ),
-      tint => ComponentPalette(
-        background: c.brandTint,
-        foreground: c.brandOnTint,
-      ),
-      primary => ComponentPalette(
-        background: c.brandPrimary,
-        foreground: c.brandOnPrimary,
-      ),
-      night => ComponentPalette(
-        background: c.fixedNightRaised,
-        foreground: c.fixedWhite,
-      ),
-    };
-  }
-}
-
-/// Figma `Icon button`: 44 x 44, radius 12, icon 20.
-///
-/// [tooltip] is required: an icon alone needs a name for screen readers.
-class AppIconButton extends StatelessWidget {
-  const AppIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-    this.variant = AppIconButtonVariant.surface,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-  final AppIconButtonVariant variant;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = variant.palette(context.colors);
-
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        enabled: onPressed != null,
-        label: tooltip,
-        excludeSemantics: true,
-        child: Material(
-          color: palette.background,
-          borderRadius: AppRadius.smAll,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onPressed,
-            child: SizedBox.square(
-              dimension: AppHeight.iconButton,
-              child: Center(
-                child: AppIcon(
-                  icon,
-                  size: AppIconSize.s20,
-                  color: palette.foreground,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-```
-
-`tooltip` is required: an icon alone needs a name for screen readers, and long-press shows it.

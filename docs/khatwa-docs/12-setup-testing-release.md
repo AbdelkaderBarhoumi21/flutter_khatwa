@@ -7,10 +7,17 @@ Install with `flutter pub add`, which picks the newest version that fits togethe
 ### For the MVP
 
 ```bash
-flutter pub add flutter_riverpod riverpod_annotation go_router freezed_annotation json_annotation \
-  dio drift drift_flutter flutter_secure_storage shared_preferences intl uuid \
-  supabase_flutter flutter_stripe livekit_client permission_handler wakelock_plus \
-  firebase_core firebase_messaging
+# Foundations (typed in docs/project and docs/design_system)
+flutter pub add flutter_riverpod riverpod_annotation go_router \
+  shared_preferences intl 'flutter_localizations:{"sdk":"flutter"}' \
+  flutter_screenutil material_symbols_icons flutter_svg \
+  supabase_flutter firebase_core
+
+# MVP features
+flutter pub add freezed_annotation json_annotation \
+  drift drift_flutter flutter_secure_storage uuid \
+  flutter_stripe livekit_client permission_handler wakelock_plus \
+  firebase_messaging
 
 flutter pub add dev:build_runner dev:riverpod_generator dev:riverpod_lint dev:freezed \
   dev:json_serializable dev:drift_dev dev:mocktail dev:flutter_lints
@@ -26,7 +33,20 @@ flutter pub add dev:build_runner dev:riverpod_generator dev:riverpod_lint dev:fr
 | 0.5 | `geolocator`, `flutter_map`, `native_geofence`, `flutter_foreground_task`, `nfc_manager`, `nfc_manager_ndef`, `local_auth` |
 | 0.6 | `firebase_remote_config`, `firebase_analytics`, `firebase_performance`, `sentry_flutter`, `dev:pigeon` |
 
-Versions I saw while writing: [flutter_riverpod 3.4.3](https://pub.dev/packages/flutter_riverpod), [livekit_client 2.16.0](https://pub.dev/packages/livekit_client), [workmanager 0.10.10](https://pub.dev/packages/workmanager), [nfc_manager 4.2.1](https://pub.dev/packages/nfc_manager), [native_geofence 1.3.1](https://pub.dev/packages/native_geofence).
+No `dio`: `supabase_flutter` brings its own HTTP client, auth refresh and retries. Edge Functions are called with `supabase.functions.invoke`.
+
+| Package | Why |
+|---|---|
+| `supabase_flutter` | Backend as a service: database, auth, storage, Edge Functions |
+| `firebase_core`, `firebase_messaging` | Firebase setup and push |
+| `flutter_screenutil` | Scales every Figma number from the 393 × 852 frame |
+| `material_symbols_icons` | The icon font of Figma |
+| `flutter_svg` | The logo mark |
+| `shared_preferences` | Theme and language settings |
+| `go_router` | Routes, deep links, tab shell |
+| `flutter_riverpod`, `riverpod_annotation` | State and dependency injection |
+
+Versions I saw while writing: [flutter_riverpod 3.5.0](https://pub.dev/packages/flutter_riverpod), [supabase_flutter 2.18.6](https://pub.dev/packages/supabase_flutter), [firebase_core 5.3.0](https://pub.dev/packages/firebase_core), [flutter_screenutil 5.9.3](https://pub.dev/packages/flutter_screenutil), [go_router 18.2.1](https://pub.dev/packages/go_router), [livekit_client 2.16.0](https://pub.dev/packages/livekit_client), [workmanager 0.10.10](https://pub.dev/packages/workmanager), [nfc_manager 4.2.1](https://pub.dev/packages/nfc_manager), [native_geofence 1.3.1](https://pub.dev/packages/native_geofence).
 
 Before you add any package, check four things: last release, open issues, both platforms, and "discontinued".
 

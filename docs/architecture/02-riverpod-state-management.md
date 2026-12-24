@@ -126,7 +126,10 @@ class CoachesView extends ConsumerWidget {
           failure: failureOf(error),
           onRetry: () => ref.invalidate(coachListProvider),
         ),
-      _ => const SkeletonCard(),
+      _ => Column(
+          spacing: AppSizes.h12,
+          children: List.generate(4, (_) => const SkeletonCard()),
+        ),
     };
   }
 }
@@ -159,7 +162,7 @@ Never start a payment inside a provider's `build`: automatic retry would repeat 
 
 ## The retry policy
 
-`lib/core/riverpod/retry_policy.dart`
+### `lib/core/riverpod/retry_policy.dart`
 
 ```dart
 import '../error/failure.dart';

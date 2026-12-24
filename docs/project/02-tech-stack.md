@@ -12,6 +12,7 @@
 | Local storage | shared_preferences (settings), Drift (offline data, later) | Fast settings, real SQL offline |
 | Icons | material_symbols_icons | Material Symbols Rounded, as in Figma |
 | Logo | flutter_svg | The mark is an SVG exported from Figma |
+| Responsive sizes | flutter_screenutil | Scales every Figma number from the 393 × 852 frame (`.w .h .r .sp`) |
 | Languages | flutter_localizations, intl, ARB files | Arabic and English, plurals |
 | Video calls | LiveKit (later, Priority 1) | WebRTC |
 | Subscriptions | RevenueCat (later, Priority 1) | App Store and Google Play |
@@ -25,13 +26,14 @@ Run these in the project folder. `flutter pub add` picks the newest compatible v
 ```sh
 flutter pub add flutter_riverpod riverpod_annotation go_router \
   shared_preferences material_symbols_icons flutter_svg intl \
+  flutter_screenutil \
   firebase_core supabase_flutter \
   'flutter_localizations:{"sdk":"flutter"}'
 
 flutter pub add dev:build_runner dev:riverpod_generator dev:riverpod_lint
 ```
 
-Versions when these docs were written (December 2026): flutter_riverpod 3.5.0, riverpod_annotation 4.0.8, riverpod_generator 4.0.10, go_router 18.2.1, shared_preferences 2.5.6, material_symbols_icons 4.2960.0, flutter_svg 2.6.0, intl 0.20.3, firebase_core 5.3.0, supabase_flutter 2.18.6.
+Versions when these docs were written (December 2026): flutter_riverpod 3.5.0, riverpod_annotation 4.0.8, riverpod_generator 4.0.10, go_router 18.2.1, shared_preferences 2.5.6, material_symbols_icons 4.2960.0, flutter_svg 2.6.0, flutter_screenutil 5.9.3, intl 0.20.3, firebase_core 5.3.0, supabase_flutter 2.18.6.
 
 Add the other packages of [khatwa-docs/12](../khatwa-docs/12-setup-testing-release.md) only when you start the feature that needs them.
 
@@ -128,7 +130,6 @@ khatwa/
         tokens/
         icons/
         theme/
-        responsive/
         widgets/
       error/
       l10n/

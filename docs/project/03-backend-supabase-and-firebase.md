@@ -19,11 +19,13 @@ A **backend as a service** is enough. We do not build a full REST API.
 
 Some things can never run in the app: their secret keys would leak, or users could cheat. In Supabase they are small Edge Functions or SQL functions:
 
-1. **Hold a slot**, so two people cannot book the same time.
-2. **Create a payment**, with the amount set by the server, not the app.
-3. **Receive the payment and subscription webhooks.**
-4. **Create the video call token.**
-5. **Check passes, Plus access and invitation rewards.**
+1. **Hold a slot** (`hold-slot`), so two people cannot book the same time.
+2. **Create a payment** (`create-payment`), with the amount set by the server, not the app.
+3. **Receive the payment and subscription webhooks** (`payment-webhook`).
+4. **Create the video call token** (`call-token`).
+5. **Check passes, Plus access and invitation rewards** (`check-access`).
+
+The full table, with the secret each one holds, is in [khatwa-docs/06](../khatwa-docs/06-data-model-and-api.md).
 
 ## Why Supabase and not only Firebase
 

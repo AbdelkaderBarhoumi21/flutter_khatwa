@@ -43,6 +43,8 @@ I checked these in December 2026.
 | `google_generative_ai` | `firebase_ai` | [Deprecated by Google](https://pub.dev/documentation/google_generative_ai) in favour of [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/migrate-from-google-ai-client-sdks) |
 | Android Instant Apps | Android App Link to the app or website | [Google closed Instant Apps in December 2025](https://developer.android.com/topic/instant-apps) |
 | Stripe for everything | Stripe in test mode, behind an interface | [Stripe's country list](https://stripe.com/global) does not include Tunisia. See doc 08 |
+| Own API server, `dio` | Supabase (backend as a service) + five Edge Functions, `supabase_flutter` client | Relational data, Row Level Security, little server code. See doc 06 |
+| Fixed pixel sizes | `flutter_screenutil` with `AppSizes` | Every Figma number scales from the 393 × 852 frame. See doc 07 |
 | Payments for live classes | In-app purchase for live classes | [Apple requires it](https://developer.apple.com/news/?id=xqk627qu) for one-to-many live services |
 
 ## Glossary

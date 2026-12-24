@@ -1,20 +1,31 @@
-# 05. Icons
+# 08. Icons
 
-Figma uses **Material Symbols Rounded** as a font, with five sizes: `Icon/16`, `Icon/20`, `Icon/24`, `Icon/40`, `Icon/64` (`AppIconSize` in [04](04-spacing-radius-sizes-shadows-motion.md)).
-
-| Size | Used by |
+## Files
+| File | Status |
 |---|---|
-| 16 | Status chip, rating star |
-| 20 | Buttons, icon buttons, text fields, banners, chevrons |
-| 24 | Bottom nav, list rows, call controls, bell |
-| 40 | State message |
-| 64 | Large empty illustrations |
+| `lib/core/design_system/icons/app_icons.dart` | new |
+| `lib/core/design_system/icons/app_icon.dart` | new |
 
-## `AppIcons`: names by meaning
+## Figma spec
 
-A screen writes `AppIcons.back`, not `Symbols.arrow_back_rounded`. If the designer changes the back arrow, one line changes.
+Figma uses **Material Symbols Rounded** as a font, with five text styles: `Icon/16`, `Icon/20`, `Icon/24`, `Icon/40`, `Icon/64`.
 
-`lib/core/design_system/icons/app_icons.dart`
+| Figma style | Dart | Used by |
+|---|---|---|
+| Icon/16 | `AppSizes.icon16` | Status chip, rating star |
+| Icon/20 | `AppSizes.icon20` | Buttons, icon buttons, text fields, banners, chevrons |
+| Icon/24 | `AppSizes.icon24` (default) | Bottom nav, list rows, call controls, bell |
+| Icon/40 | `AppSizes.icon40` | State message |
+| Icon/64 | `AppSizes.icon64` | Large empty illustrations |
+
+Axes in Figma: outlined (fill 0), weight 400, grade 0, optical size = icon size.
+
+## Why
+- **Names by meaning.** A screen writes `AppIcons.back`, not `Symbols.arrow_back_rounded`. If the designer changes the back arrow, one line changes.
+- **One widget draws every icon.** `AppIcon` sets the axes the design uses, scales the size with `.r`, and turns directional icons around in Arabic (back, forward, chevrons, send).
+- **Size is optional.** `size` defaults to `AppSizes.icon24`. It is read in `build`, because a getter cannot be a default value.
+
+### `lib/core/design_system/icons/app_icons.dart`
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -77,13 +88,9 @@ abstract final class AppIcons {
 }
 ```
 
-Need an icon that is not here? Search it on [Material Symbols](https://fonts.google.com/icons?icon.style=Rounded), add a line with a name by meaning, and add it to `directional` if it points to a side.
+Need an icon that is not here? Find it on [Material Symbols](https://fonts.google.com/icons?icon.style=Rounded), add a line with a name by meaning, and add it to `directional` if it points to a side.
 
-## `AppIcon`: the only way to draw an icon
-
-It sets the Material Symbols axes the design uses (outlined, weight 400, optical size = icon size) and turns directional icons around in Arabic.
-
-`lib/core/design_system/icons/app_icon.dart`
+### `lib/core/design_system/icons/app_icon.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -99,14 +106,16 @@ class AppIcon extends StatelessWidget {
   const AppIcon(
     this.icon, {
     super.key,
-    this.size = AppIconSize.s24,
+    this.size,
     this.color,
     this.filled = false,
     this.semanticLabel,
   });
 
   final IconData icon;
-  final double size;
+
+  /// Defaults to 24 (`Icon/24`), scaled with `.r`.
+  final double? size;
 
   /// Defaults to the surrounding [IconTheme] color.
   final Color? color;
@@ -120,6 +129,7 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = this.size ?? AppSizes.icon24;
     final Widget glyph = Icon(
       icon,
       size: size,
@@ -140,8 +150,10 @@ class AppIcon extends StatelessWidget {
 }
 ```
 
+## Usage
+
 ```dart
-AppIcon(AppIcons.back, size: AppIconSize.s20);            // flips in Arabic
-AppIcon(AppIcons.star, size: AppIconSize.s16, filled: true, color: c.fixedStar);
-AppIcon(AppIcons.offline, semanticLabel: l10n.offline);   // alone, so it needs a label
+AppIcon(AppIcons.back, size: AppSizes.icon20);             // flips in Arabic
+AppIcon(AppIcons.star, size: AppSizes.icon16, filled: true, color: c.fixedStar);
+AppIcon(AppIcons.offline, semanticLabel: l10n.offline);    // alone, so it needs a label
 ```

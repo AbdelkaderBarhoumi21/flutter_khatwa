@@ -12,7 +12,7 @@ flowchart LR
   C --> V[FailureView]
 ```
 
-`lib/core/error/failure.dart`
+### `lib/core/error/failure.dart`
 
 ```dart
 /// Every error a screen can show, as one sealed family.
@@ -87,11 +87,11 @@ Future<List<Coach>> search(CoachFilter filter) async {
 
 ### The error screen
 
-`lib/core/error/failure_view.dart`
+### `lib/core/error/failure_view.dart`
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 
 import '../design_system/design_system.dart';
 import '../l10n/l10n_context.dart';
@@ -106,7 +106,8 @@ Failure failureOf(Object error) {
   return Failure.from(error);
 }
 
-/// The error screen for a [Failure], drawn with [StateMessage].
+/// The error screen for a [Failure]: a [StateMessage] in the middle and
+/// the action button in the footer, as the Figma `State message` says.
 ///
 /// ```dart
 /// AsyncValue(error: final error?) => FailureView(
@@ -135,73 +136,99 @@ class FailureView extends StatelessWidget {
     final retry = AppButton(
       label: l10n.retry,
       onPressed: onRetry,
-      icon: AppIcons.forward,
       expand: true,
     );
 
-    final message = switch (failure) {
-      NetworkFailure() => StateMessage(
-        icon: AppIcons.offline,
-        kind: StateMessageKind.warning,
-        title: l10n.errorNetworkTitle,
-        message: l10n.errorNetworkMessage,
-        actions: [retry],
+    final (StateMessage message, Widget? action) = switch (failure) {
+      NetworkFailure() => (
+        StateMessage(
+          icon: AppIcons.offline,
+          kind: StateMessageKind.warning,
+          title: l10n.errorNetworkTitle,
+          message: l10n.errorNetworkMessage,
+        ),
+        retry,
       ),
-      ServerFailure() => StateMessage(
-        icon: AppIcons.error,
-        kind: StateMessageKind.error,
-        title: l10n.errorServerTitle,
-        message: l10n.errorServerMessage,
-        actions: [retry],
+      ServerFailure() => (
+        StateMessage(
+          icon: AppIcons.error,
+          kind: StateMessageKind.error,
+          title: l10n.errorServerTitle,
+          message: l10n.errorServerMessage,
+        ),
+        retry,
       ),
-      SessionExpiredFailure() => StateMessage(
-        icon: AppIcons.me,
-        kind: StateMessageKind.warning,
-        title: l10n.errorSessionTitle,
-        message: l10n.errorSessionMessage,
-        actions: [
-          if (onSignIn != null)
-            AppButton(
-              label: l10n.signInAgain,
-              onPressed: onSignIn,
-              expand: true,
-            ),
-        ],
+      SessionExpiredFailure() => (
+        StateMessage(
+          icon: AppIcons.me,
+          kind: StateMessageKind.warning,
+          title: l10n.errorSessionTitle,
+          message: l10n.errorSessionMessage,
+        ),
+        onSignIn == null
+            ? null
+            : AppButton(
+                label: l10n.signInAgain,
+                onPressed: onSignIn,
+                expand: true,
+              ),
       ),
-      PermissionFailure() => StateMessage(
-        icon: AppIcons.warning,
-        kind: StateMessageKind.warning,
-        title: l10n.errorPermissionTitle,
-        message: l10n.errorPermissionMessage,
-        actions: [
-          if (onOpenSettings != null)
-            AppButton(
-              label: l10n.openSettings,
-              onPressed: onOpenSettings,
-              expand: true,
-            ),
-        ],
+      PermissionFailure() => (
+        StateMessage(
+          icon: AppIcons.warning,
+          kind: StateMessageKind.warning,
+          title: l10n.errorPermissionTitle,
+          message: l10n.errorPermissionMessage,
+        ),
+        onOpenSettings == null
+            ? null
+            : AppButton(
+                label: l10n.openSettings,
+                onPressed: onOpenSettings,
+                expand: true,
+              ),
       ),
-      NotFoundFailure() => StateMessage(
-        icon: AppIcons.empty,
-        title: l10n.errorNotFoundTitle,
-        message: l10n.errorNotFoundMessage,
+      NotFoundFailure() => (
+        StateMessage(
+          icon: AppIcons.empty,
+          title: l10n.errorNotFoundTitle,
+          message: l10n.errorNotFoundMessage,
+        ),
+        null,
       ),
-      UnknownFailure() => StateMessage(
-        icon: AppIcons.error,
-        kind: StateMessageKind.error,
-        title: l10n.errorUnknownTitle,
-        message: l10n.errorUnknownMessage,
-        actions: [retry],
+      UnknownFailure() => (
+        StateMessage(
+          icon: AppIcons.error,
+          kind: StateMessageKind.error,
+          title: l10n.errorUnknownTitle,
+          message: l10n.errorUnknownMessage,
+        ),
+        retry,
       ),
     };
 
-    return Center(
-      child: SingleChildScrollView(child: ResponsiveCenter(child: message)),
+    return Column(
+      children: [
+        Expanded(
+          child: Center(child: SingleChildScrollView(child: message)),
+        ),
+        // Footer: the button sits at the bottom, like on every screen.
+        if (action != null)
+          SafeArea(
+            top: false,
+            minimum: EdgeInsets.only(bottom: AppSizes.h16),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSizes.screenPadding),
+              child: action,
+            ),
+          ),
+      ],
     );
   }
 }
 ```
+
+The Figma *State message* has no buttons: "Buttons go in the screen footer." So `FailureView` puts the message in the middle and the action (retry, sign in, open settings) at the bottom, inside the screen padding. Give it the whole body of the screen, so the footer sits at the bottom.
 
 **Cancelled is not failed.** If the user closes the payment sheet, go back quietly. Do not show `FailureView`.
 
@@ -209,7 +236,7 @@ class FailureView extends StatelessWidget {
 
 Texts live in ARB files. Flutter generates a class from them.
 
-`l10n.yaml`
+### `l10n.yaml`
 
 ```yaml
 arb-dir: lib/core/l10n/arb
@@ -220,7 +247,7 @@ output-class: AppLocalizations
 nullable-getter: false
 ```
 
-`lib/core/l10n/arb/app_en.arb`
+### `lib/core/l10n/arb/app_en.arb`
 
 ```json
 {
@@ -273,7 +300,7 @@ nullable-getter: false
 }
 ```
 
-`lib/core/l10n/arb/app_ar.arb`
+### `lib/core/l10n/arb/app_ar.arb`
 
 ```json
 {
@@ -325,7 +352,7 @@ Run `flutter gen-l10n` (or just `flutter run`). It writes `lib/core/l10n/generat
 
 A short way to read texts:
 
-`lib/core/l10n/l10n_context.dart`
+### `lib/core/l10n/l10n_context.dart`
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -341,7 +368,7 @@ extension L10nContext on BuildContext {
 ### Rules for Arabic
 
 1. Use `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional`. Never `left` and `right`.
-2. Icons that point to a side (back, forward, chevron) turn around. `AppIcon` does it for you (see [05-icons.md](../design_system/05-icons.md)). Play, clock, check and logos do not turn.
+2. Icons that point to a side (back, forward, chevron) turn around. `AppIcon` does it for you (see [08_icons.md](../design_system/08_icons.md)). Play, clock, check and logos do not turn.
 3. Phone numbers, card numbers, codes, emails and links stay left to right: `AppTextField(forceLtr: true)`, and `OtpInput` does it by itself.
 4. Use Western digits (0 to 9), as in the design.
 5. Write plurals with ICU messages. Arabic has six forms:

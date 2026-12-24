@@ -31,7 +31,7 @@ Do not add a pattern because it is on this list. Add it when you feel the proble
 
 ## Sealed classes in practice
 
-`ListRowTrailing` (see [11-display.md](../design_system/11-display.md)) shows why sealed classes beat flags:
+`ListRowTrailing` (see [50_list_row.md](../design_system/50_list_row.md)) shows why sealed classes beat flags:
 
 ```dart
 // With flags you could write a switch with no callback, or two trailings:

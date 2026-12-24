@@ -46,7 +46,7 @@ The Figma file has four pages:
 | Screens Arabic | The same screens, right to left |
 | Screens Dark | The same screens in dark mode |
 
-The Design System page is the contract between design and code. The [design_system docs](../design_system/README.md) turn every part of it into Dart.
+The Design System page is the contract between design and code. The [design_system docs](../design_system/00_README.md) turn every part of it into Dart.
 
 ## Goals for the code
 

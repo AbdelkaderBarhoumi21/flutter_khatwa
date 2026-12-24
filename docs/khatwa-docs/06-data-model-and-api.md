@@ -2,16 +2,31 @@
 
 ## Backend choice
 
-**Proposed: Supabase plus Firebase.**
+**Decided (December 2026): Supabase is the backend as a service. Firebase adds the phone services. Five Supabase Edge Functions hold the secrets.**
 
 | Part | Tool | Used for |
 |---|---|---|
-| Database, login, files, server functions | **Supabase** (PostgreSQL) | Coaches, bookings, sync, payment and call tokens |
-| Phone services | **Firebase** | Push, Remote Config, Analytics, Performance, Gemini |
+| Database, login, files | **Supabase** (PostgreSQL, Auth, Storage, Row Level Security) | Coaches, slots, bookings, payments, sessions, sync |
+| Server code | **Supabase Edge Functions** (TypeScript, Deno) | The five jobs below |
+| Phone services | **Firebase** (Cloud Messaging, Remote Config, Analytics, Performance, AI Logic) | Push, feature flags, metrics, Gemini |
 
-Why: this project is for learning Flutter, and Supabase gives you a real database with little server code. You also know Rust with Axum, so you can build the API there instead. The app will not notice, because only the `data` layer knows the server.
+Why Supabase for the data: Khatwa's data is relational. A booking links a member, a coach, a slot and a payment, and "one slot, one booking" is a database rule, not app code. PostgreSQL with Row Level Security gives that with little server code. Why Firebase next to it: push, Remote Config and Gemini (AI Logic) are best on Firebase, and they do not need the member's data.
 
-Five things must run on a server, whatever you choose: create a payment, receive payment webhooks, create a call token, hold a slot, and count invitation rewards. Their secret keys can never be in the app.
+### The five Edge Functions
+
+These run on the server because they use secret keys or must not be trusted to the phone. The app calls them with `supabase.functions.invoke(...)`.
+
+| Function | Job | Secret it holds |
+|---|---|---|
+| `hold-slot` | Hold a slot for 10 minutes, in one SQL transaction | none, but the rule must not run on the phone |
+| `create-payment` | Create the payment and return a `clientSecret` | Payment provider secret key |
+| `payment-webhook` | Receive payment and RevenueCat webhooks, check the signature, confirm the booking | Webhook signing secrets |
+| `call-token` | Create a LiveKit token for a session or a live class, only inside the time window | LiveKit API secret |
+| `check-access` | Check gym passes, Khatwa Plus and invitation rewards | none, but the rule must not run on the phone |
+
+The app has only the Supabase URL and the **anon** key (in `env/dev.json`, not in git). The `service_role` key lives only in Edge Function secrets. Full setup: [project/03](../project/03-backend-supabase-and-firebase.md).
+
+Only the `data` layer knows Supabase. If one day the API moves to another server (for example Rust with Axum), the domain and the screens do not change.
 
 ## Main entities
 
@@ -136,7 +151,7 @@ Turn on **Row Level Security** for every table. A member reads only their own ro
 | `POST /day-passes` | App Clip | |
 | `GET /w/:slug`, `GET /i/:code` | Shared links | `expired` |
 
-With Supabase, simple reads use the client directly and the rest are Edge Functions or SQL functions. Keep the names, so the docs stay true.
+Simple reads use the Supabase client directly (`supabase.from('coaches').select()`), protected by Row Level Security. Writes that touch money, slots or access go through the five Edge Functions above. The paths in this table are names for the operations; keep them, so the docs stay true.
 
 One error format:
 

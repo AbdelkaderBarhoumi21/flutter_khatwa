@@ -30,6 +30,7 @@ Works offline for training, in light and dark mode, left to right and right to l
 | Video calls | LiveKit |
 | Subscriptions | RevenueCat |
 | Local storage | shared_preferences, Drift |
+| Responsive sizes | flutter_screenutil (design size 393 × 852) |
 | Icons and font | Material Symbols Rounded, Readex Pro |
 | Languages | flutter_localizations, ARB files (English, Arabic) |
 
@@ -43,7 +44,7 @@ Clean Architecture split by feature, with Riverpod connecting the layers:
 lib/
   app/            startup, router, tab shell
   core/
-    design_system/ tokens, ThemeData, responsive helpers, shared widgets
+    design_system/ tokens, AppSizes (flutter_screenutil), ThemeData, shared widgets
     error/         sealed Failure and the error screen
     l10n/          Arabic and English texts
   features/<name>/
@@ -89,7 +90,7 @@ Everything is in [docs/](docs/README.md):
 |---|---|
 | [docs/project](docs/project/) | Project explanation, technologies, backend choice |
 | [docs/architecture](docs/architecture/) | Clean Architecture, Riverpod, SOLID and patterns, errors, startup and router |
-| [docs/design_system](docs/design_system/) | Colors, typography, spacing, ThemeData, responsive layout, all shared widgets |
+| [docs/design_system](docs/design_system/) | Colors, typography, AppSizes with flutter_screenutil, ThemeData, one doc per Figma component (29) |
 | [docs/khatwa-docs](docs/khatwa-docs/README.md) | Product: scope, user flows, business rules, data model, priorities, release |
 
 ## Status

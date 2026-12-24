@@ -21,7 +21,7 @@ sequenceDiagram
 
 ## Build-time values
 
-`lib/app/env.dart`
+### `lib/app/env.dart`
 
 ```dart
 /// Values given at build time with `--dart-define-from-file`.
@@ -52,7 +52,7 @@ abstract final class AppEnv {
 
 ## Services the data layer needs
 
-`lib/core/network/supabase_client_provider.dart`
+### `lib/core/network/supabase_client_provider.dart`
 
 ```dart
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -68,7 +68,7 @@ part 'supabase_client_provider.g.dart';
 SupabaseClient supabaseClient(Ref ref) => Supabase.instance.client;
 ```
 
-`lib/core/storage/shared_preferences_provider.dart`
+### `lib/core/storage/shared_preferences_provider.dart`
 
 ```dart
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -91,7 +91,7 @@ SharedPreferencesWithCache sharedPreferences(Ref ref) {
 
 `lib/firebase_options.dart` is written by `flutterfire configure` (see [project/03](../project/03-backend-supabase-and-firebase.md)). The import below fails until you run it.
 
-`lib/app/bootstrap.dart`
+### `lib/app/bootstrap.dart`
 
 ```dart
 import 'package:firebase_core/firebase_core.dart';
@@ -135,7 +135,7 @@ Future<void> bootstrap() async {
 }
 ```
 
-`lib/main.dart`
+### `lib/main.dart`
 
 ```dart
 import 'app/bootstrap.dart';
@@ -145,11 +145,12 @@ void main() => bootstrap();
 
 ## The app widget
 
-`lib/app/app.dart`
+### `lib/app/app.dart`
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../core/design_system/design_system.dart';
 import '../core/l10n/generated/app_localizations.dart';
@@ -167,31 +168,41 @@ class KhatwaApp extends ConsumerWidget {
     final locale = ref.watch(localeControllerProvider);
     final router = ref.watch(appRouterProvider);
 
-    return MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: themeMode,
-      locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      routerConfig: router,
-      // Big text stays readable without breaking fixed-height parts.
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: AppLayout.maxTextScale,
-        child: child!,
+    // ScreenUtil must wrap MaterialApp: every AppSizes getter and text
+    // style reads the screen size it stores. The theme is built inside
+    // the builder, after ScreenUtil is ready.
+    return ScreenUtilInit(
+      designSize: AppLayout.designSize,
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, _) => MaterialApp.router(
+        onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: themeMode,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+        // Big text stays readable without breaking fixed-height parts.
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          maxScaleFactor: AppLayout.maxTextScale,
+          child: child!,
+        ),
       ),
     );
   }
 }
 ```
 
+`ScreenUtilInit` wraps `MaterialApp.router`, because every `AppSizes` value and text style reads the screen size it stores. The theme is built inside its `builder`, after ScreenUtil is ready ([design_system/03](../design_system/03_design_size_and_screenutil.md)).
+
 `MediaQuery.withClampedTextScaling` lets text grow up to 150%. Users with big text can still read, and fixed-height parts (bottom nav, OTP cells) do not break.
 
 ## Routes
 
-`lib/app/router/app_routes.dart`
+### `lib/app/router/app_routes.dart`
 
 ```dart
 /// Every route path of the app, in one place.
@@ -209,7 +220,7 @@ abstract final class AppRoutes {
 }
 ```
 
-`lib/app/router/app_router.dart`
+### `lib/app/router/app_router.dart`
 
 ```dart
 import 'package:flutter/foundation.dart';
@@ -270,7 +281,7 @@ StatefulShellBranch _tab(String path, ShellTab tab) {
 
 ## The shell: five tabs and the floating bottom nav
 
-`lib/app/shell/main_shell.dart`
+### `lib/app/shell/main_shell.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -315,7 +326,7 @@ class MainShell extends StatelessWidget {
 }
 ```
 
-`lib/app/shell/coming_soon_screen.dart`
+### `lib/app/shell/coming_soon_screen.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -344,12 +355,10 @@ class ComingSoonScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppTopBar(title: title),
       body: Center(
-        child: ResponsiveCenter(
-          child: StateMessage(
-            icon: AppIcons.empty,
-            title: l10n.comingSoonTitle,
-            message: l10n.comingSoonMessage,
-          ),
+        child: StateMessage(
+          icon: AppIcons.empty,
+          title: l10n.comingSoonTitle,
+          message: l10n.comingSoonMessage,
         ),
       ),
     );

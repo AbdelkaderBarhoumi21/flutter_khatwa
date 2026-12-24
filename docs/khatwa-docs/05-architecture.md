@@ -43,8 +43,8 @@ lib/
   core/
     design_system/         tokens, theme, shared widgets (doc 07)
     error/                 Failure types, error mapping
-    network/               Dio client, auth interceptor
-    storage/               Drift database, secure storage
+    network/               Supabase client provider (supabase_flutter)
+    storage/               shared_preferences now; Drift database and secure storage later
     sync/                  outbox and sync engine
     money/                 Money value object
     l10n/                  Arabic and English texts
@@ -292,7 +292,7 @@ Formatting ("46.500 TND", "46.500 د.ت") belongs in presentation, because it de
 1. A name says what it is: `holdExpiresAt`, not `date2`.
 2. A function does one thing. If you need "and" to describe it, split it.
 3. A widget's `build` longer than about 60 lines should be split into widgets, not into `_buildX()` methods.
-4. No plain numbers in widgets. Use tokens: `AppSpace.s16`, not `16`.
+4. No plain numbers in widgets. Use `AppSizes` (flutter_screenutil): `AppSizes.w16`, not `16`.
 5. No text in widgets. Use the localisation files, even for one word.
 6. Comments explain **why**, not what.
 7. No `print`. Use one logger that hides tokens and phone numbers.

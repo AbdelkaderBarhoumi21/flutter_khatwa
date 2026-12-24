@@ -25,7 +25,7 @@ flowchart LR
 
 The domain does not import Flutter, so it cannot use `ThemeMode` or `Locale`. It has its own enums.
 
-`lib/features/settings/domain/app_settings.dart`
+### `lib/features/settings/domain/app_settings.dart`
 
 ```dart
 /// The user's theme choice. Pure Dart: no Flutter `ThemeMode` here,
@@ -36,7 +36,7 @@ enum ThemePreference { system, light, dark }
 enum LanguagePreference { system, english, arabic }
 ```
 
-`lib/features/settings/domain/settings_repository.dart`
+### `lib/features/settings/domain/settings_repository.dart`
 
 ```dart
 import 'app_settings.dart';
@@ -56,7 +56,7 @@ abstract interface class SettingsRepository {
 
 ## Data
 
-`lib/features/settings/data/shared_prefs_settings_repository.dart`
+### `lib/features/settings/data/shared_prefs_settings_repository.dart`
 
 ```dart
 import 'package:shared_preferences/shared_preferences.dart';
@@ -105,7 +105,7 @@ final class SharedPrefsSettingsRepository implements SettingsRepository {
 }
 ```
 
-`lib/features/settings/data/settings_repository_provider.dart`
+### `lib/features/settings/data/settings_repository_provider.dart`
 
 ```dart
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -126,7 +126,7 @@ SettingsRepository settingsRepository(Ref ref) {
 
 ## Presentation
 
-`lib/features/settings/presentation/theme_mode_controller.dart`
+### `lib/features/settings/presentation/theme_mode_controller.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -161,7 +161,7 @@ class ThemeModeController extends _$ThemeModeController {
 }
 ```
 
-`lib/features/settings/presentation/locale_controller.dart`
+### `lib/features/settings/presentation/locale_controller.dart`
 
 ```dart
 import 'package:flutter/widgets.dart';

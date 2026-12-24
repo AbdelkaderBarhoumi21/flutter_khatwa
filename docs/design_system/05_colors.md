@@ -1,12 +1,19 @@
-# 02. Colors
+# 05. Colors
 
-## How Figma stores colors
+## Files
+| File | Status |
+|---|---|
+| `lib/core/design_system/tokens/app_colors.dart` | new |
+| `lib/core/design_system/tokens/app_map_colors.dart` | new |
+| `lib/core/design_system/tokens/app_illustration_colors.dart` | new |
+
+## Why: how Figma stores colors
 
 The Figma file is on the free plan, which has **one mode** per variable collection. So light and dark are two sets of variables: `light/brand/primary` and `dark/brand/primary`. In Flutter they become **two objects of one class**, `AppColors.light` and `AppColors.dark`, registered in `ThemeData.extensions`.
 
-Why a theme extension and not only `ColorScheme`? Material's `ColorScheme` has about 30 fixed roles. Khatwa has 36 of its own (`brand/deep`, `status/warn-tint`, `wallet/bg`, ...). A theme extension holds them all, switches with the theme, and animates between light and dark (`lerp`). We still fill `ColorScheme` from these colors for Material widgets ([06-theme-data.md](06-theme-data.md)).
+Why a theme extension and not only `ColorScheme`? Material's `ColorScheme` has about 30 fixed roles. Khatwa has 36 of its own (`brand/deep`, `status/warn-tint`, `wallet/bg`, ...). A theme extension holds them all, switches with the theme, and animates between light and dark (`lerp`). We still fill `ColorScheme` from these colors for Material widgets (doc 09).
 
-## All color tokens
+## Figma spec: all color tokens
 
 | Figma variable | Dart field | Light | Dark | Use |
 |---|---|---|---|---|
@@ -55,7 +62,7 @@ Figma writes alpha **last**: `#1015138C` is red `10`, green `15`, blue `13`, alp
 
 This file is long because a theme extension needs every field four times: the field, `light`, `dark`, `copyWith` and `lerp`. Type it carefully; a missing line in `lerp` makes that color stop changing between light and dark.
 
-`lib/core/design_system/tokens/app_colors.dart`
+### `lib/core/design_system/tokens/app_colors.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -437,7 +444,7 @@ class AppColors extends ThemeExtension<AppColors> {
 | `map/route` | `route` | `#0B7A43` | `#4ACB86` |
 | `map/zone` | `zone` | `#0B7A43` 14% | `#4ACB86` 14% |
 
-`lib/core/design_system/tokens/app_map_colors.dart`
+### `lib/core/design_system/tokens/app_map_colors.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -542,7 +549,7 @@ class AppMapColors extends ThemeExtension<AppMapColors> {
 
 The drawn people and the training scene use these. They do not change with the theme.
 
-`lib/core/design_system/tokens/app_illustration_colors.dart`
+### `lib/core/design_system/tokens/app_illustration_colors.dart`
 
 ```dart
 import 'package:flutter/painting.dart';
@@ -584,10 +591,10 @@ abstract final class AppIllustrationColors {
 }
 ```
 
-## Using colors
+## Usage
 
 ```dart
-final c = context.colors;               // from theme_context.dart (doc 06)
+final c = context.colors;               // from theme_context.dart (doc 09)
 
 Container(color: c.bgSurface);
 Text('...', style: AppTypography.body14.copyWith(color: c.textSecondary));
