@@ -11,7 +11,7 @@ Figma (Feedback): *Neutral card. Only the round icon carries the status color, s
 
 | Part | Value | Dart |
 |---|---|---|
-| Card | `bg/raised`, radius 20, Shadow/Card | `c.bgRaised`, `AppSizes.borderRadiusLg`, `AppShadows.card` |
+| Card | `bg/raised`, radius 20, 1 px `border/hairline` inside, no shadow | `c.bgRaised`, `AppSizes.borderRadiusLg`, `Border.all(color: c.borderHairline, width: AppSizes.stroke1)` |
 | Padding | 16 × 12 | `AppSizes.w16`, `AppSizes.h12` |
 | Icon circle | 40, status tint | `AppSizes.iconTile`, `tone.palette(c).background` |
 | Icon | 20, status color | `AppSizes.icon20`, `tone.palette(c).foreground` |
@@ -28,6 +28,7 @@ Figma (Feedback): *Neutral card. Only the round icon carries the status color, s
 
 ## Why
 - **Neutral card, colored icon.** A full red box makes every note look like an alarm. Only the small circle carries the color.
+- **A hairline, not a shadow.** A banner sits inside the page, between other content; a shadow would make it look like it floats above it. The border keeps it flat and quiet.
 - **One title, one line.** Long text goes to a screen, not a banner; `maxLines: 1` enforces it.
 - **Error banners are live regions**, so screen readers announce them when they appear.
 - **Reuses `StatusTone`** from the Status chip (doc 54).
@@ -40,7 +41,6 @@ import 'package:flutter/material.dart';
 import '../../icons/app_icon.dart';
 import '../../icons/app_icons.dart';
 import '../../theme/theme_context.dart';
-import '../../tokens/app_shadows.dart';
 import '../../tokens/app_sizes.dart';
 import '../../tokens/app_typography.dart';
 import '../display/status_chip.dart';
@@ -91,7 +91,10 @@ class AppBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.bgRaised,
           borderRadius: AppSizes.borderRadiusLg,
-          boxShadow: AppShadows.card,
+          border: Border.all(
+            color: c.borderHairline,
+            width: AppSizes.stroke1,
+          ),
         ),
         child: Row(
           spacing: AppSizes.w12,

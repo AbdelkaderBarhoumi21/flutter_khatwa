@@ -12,27 +12,28 @@ Figma (Brand): *Three steps and a dot: a staircase that also reads as the Arabic
 
 | Figma property | Values | Dart |
 |---|---|---|
-| Language | EN, AR | the `wordmark` text: `context.l10n.appName` ("khatwa" / "خطوة") |
-| Tone | Light, Deep | `KhatwaLogoTone.onLight`, `KhatwaLogoTone.onDeep` |
-| Layout | Horizontal, Stacked, Mark only | `KhatwaLogoLayout.horizontal`, `.stacked`, `.markOnly` |
-| Size | Header, Small, Large | `KhatwaLogoSize.header`, `.small`, `.large` |
+| Dir | LTR, RTL | not a parameter: the `Row` follows `Directionality`; the word is `context.l10n.appName` ("khatwa" / "خطوة") |
+| Tone | Brand, Inverse | `KhatwaLogoTone.brand`, `KhatwaLogoTone.inverse` |
+| Layout | Row, Row large, Stacked, Mark | `KhatwaLogoLayout.row`, `.rowLarge`, `.stacked`, `.mark` |
 
 | Tone | Mark | Word | Where |
 |---|---|---|---|
-| `onLight` | `brand/primary` | `text/primary` | White screens |
-| `onDeep` | `fixed/white` | `fixed/white` | Green Home header, splash |
+| `brand` | `brand/primary` | `text/primary` | White screens |
+| `inverse` | `fixed/white` | `fixed/white` | Green Home header, splash |
 
-| Size | Mark | Word style | Gap | Where |
-|---|---|---|---|---|
-| `header` | 24 (`r24`) | Title 24 | 8 across | Home app bar |
-| `small` | 32 (`r32`) | Title 20 | 8 across | Sign-in, sheets |
-| `large` | 88 (`r88`) | Display 32 | 16 down (stacked) | Splash, welcome |
+| Layout | Mark | Word style | Gap | Frame | Where |
+|---|---|---|---|---|---|
+| `row` | 32 (`r32`) | Title 20 | 8 across | height 32 | Sign-in, sheets |
+| `rowLarge` | 40 (`r40`) | Title 24 | 12 across | 137 × 40 | Home app bar |
+| `stacked` | 88 (`r88`) | Display 32 | 16 down | 114 × 148 | Splash, welcome |
+| `mark` | 64 (`r64`) | none | none | 64 × 64 | Loading, app icon preview |
 
 ## Why
 - **The mark is an SVG, the word is text.** The word follows the language and the font, and screen readers read it.
 - **One flat color, applied with `ColorFilter`.** One file serves every tone.
+- **Layout carries the size.** Figma ties each mark size to one layout, so there is one enum, not a size enum plus a layout enum that could be mixed wrongly.
 - **Sizes are enum getters.** `AppSizes` values are getters (ScreenUtil), so they cannot be enum constructor arguments. A `switch` in a getter keeps each size in one place.
-- **`markOnly`** is for tight spaces (loading, app icon preview). The `wordmark` is still required: it becomes the screen-reader label.
+- **`mark`** is for tight spaces. The `wordmark` is still required: it becomes the screen-reader label.
 
 ### `lib/core/design_system/widgets/brand/khatwa_logo.dart`
 
@@ -44,50 +45,51 @@ import '../../theme/theme_context.dart';
 import '../../tokens/app_sizes.dart';
 import '../../tokens/app_typography.dart';
 
-/// Where the logo sits. Decides its colors.
+/// Figma `Logo` Tone property. Decides the colors.
 enum KhatwaLogoTone {
-  /// On white or `bg/page`: green mark, dark text.
-  onLight,
+  /// Brand: green mark, dark text. On white or `bg/page`.
+  brand,
 
-  /// On `brand/deep`: white mark and text.
-  onDeep,
+  /// Inverse: white mark and text. On `brand/deep`.
+  inverse,
 }
 
-/// Size of the logo. Mark size and text style come from Figma.
-enum KhatwaLogoSize {
-  /// Home app bar: mark 24, Title 24.
-  header,
+/// Figma `Logo` Layout property. Each layout has one size in Figma.
+enum KhatwaLogoLayout {
+  /// Row: mark 32 beside the word in Title 20, gap 8. Sign-in, sheets.
+  row,
 
-  /// Sign-in and sheets: mark 32, Title 20.
-  small,
+  /// Row large: mark 40 beside the word in Title 24, gap 12. Home app bar.
+  rowLarge,
 
-  /// Splash and welcome: mark 88, Display 32.
-  large;
+  /// Stacked: mark 88 above the word in Display 32, gap 16. Splash.
+  stacked,
+
+  /// Mark: the mark alone, 64. Loading, app icon preview.
+  mark;
 
   /// Scaled with `.r`: the mark stays square.
   double get markSize => switch (this) {
-    header => AppSizes.r24,
-    small => AppSizes.r32,
-    large => AppSizes.r88,
+    row => AppSizes.r32,
+    rowLarge => AppSizes.r40,
+    stacked => AppSizes.r88,
+    mark => AppSizes.r64,
   };
 
   TextStyle get textStyle => switch (this) {
-    header => AppTypography.title24,
-    small => AppTypography.title20,
-    large => AppTypography.display32,
+    row => AppTypography.title20,
+    rowLarge => AppTypography.title24,
+    stacked => AppTypography.display32,
+    mark => AppTypography.title20, // not shown
   };
-}
 
-/// Figma `Logo` layout property.
-enum KhatwaLogoLayout {
-  /// Mark beside the word: app bars, sign-in.
-  horizontal,
-
-  /// Mark above the word: splash, welcome.
-  stacked,
-
-  /// The mark alone: app icon, loading, tight spaces.
-  markOnly,
+  /// Gap between the mark and the word.
+  double get gap => switch (this) {
+    row => AppSizes.w8,
+    rowLarge => AppSizes.w12,
+    stacked => AppSizes.h16,
+    mark => 0,
+  };
 }
 
 /// Figma `Logo`: three steps and a dot, a staircase that also reads as
@@ -100,44 +102,42 @@ class KhatwaLogo extends StatelessWidget {
   const KhatwaLogo({
     required this.wordmark,
     super.key,
-    this.tone = KhatwaLogoTone.onLight,
-    this.size = KhatwaLogoSize.small,
-    this.layout = KhatwaLogoLayout.horizontal,
+    this.tone = KhatwaLogoTone.brand,
+    this.layout = KhatwaLogoLayout.row,
   });
 
   static const String markAsset = 'assets/brand/khatwa_mark.svg';
 
   final String wordmark;
   final KhatwaLogoTone tone;
-  final KhatwaLogoSize size;
   final KhatwaLogoLayout layout;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final (markColor, textColor) = switch (tone) {
-      KhatwaLogoTone.onLight => (c.brandPrimary, c.textPrimary),
-      KhatwaLogoTone.onDeep => (c.fixedWhite, c.fixedWhite),
+      KhatwaLogoTone.brand => (c.brandPrimary, c.textPrimary),
+      KhatwaLogoTone.inverse => (c.fixedWhite, c.fixedWhite),
     };
 
     final mark = SvgPicture.asset(
       markAsset,
-      width: size.markSize,
-      height: size.markSize,
+      width: layout.markSize,
+      height: layout.markSize,
       colorFilter: ColorFilter.mode(markColor, BlendMode.srcIn),
       excludeFromSemantics: true,
     );
 
     final Widget child = switch (layout) {
-      KhatwaLogoLayout.markOnly => mark,
-      KhatwaLogoLayout.horizontal => Row(
+      KhatwaLogoLayout.mark => mark,
+      KhatwaLogoLayout.row || KhatwaLogoLayout.rowLarge => Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: AppSizes.w8,
+        spacing: layout.gap,
         children: [mark, _word(textColor)],
       ),
       KhatwaLogoLayout.stacked => Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: AppSizes.h16,
+        spacing: layout.gap,
         children: [mark, _word(textColor)],
       ),
     };
@@ -146,7 +146,7 @@ class KhatwaLogo extends StatelessWidget {
   }
 
   Widget _word(Color color) =>
-      Text(wordmark, style: size.textStyle.copyWith(color: color));
+      Text(wordmark, style: layout.textStyle.copyWith(color: color));
 }
 ```
 
@@ -156,21 +156,23 @@ class KhatwaLogo extends StatelessWidget {
 // Home header
 KhatwaLogo(
   wordmark: context.l10n.appName,
-  tone: KhatwaLogoTone.onDeep,
-  size: KhatwaLogoSize.header,
+  tone: KhatwaLogoTone.inverse,
+  layout: KhatwaLogoLayout.rowLarge,
 )
+
+// Sign-in
+KhatwaLogo(wordmark: context.l10n.appName)
 
 // Splash
 KhatwaLogo(
   wordmark: context.l10n.appName,
-  tone: KhatwaLogoTone.onDeep,
-  size: KhatwaLogoSize.large,
+  tone: KhatwaLogoTone.inverse,
   layout: KhatwaLogoLayout.stacked,
 )
 
 // Mark only
 KhatwaLogo(
   wordmark: context.l10n.appName,
-  layout: KhatwaLogoLayout.markOnly,
+  layout: KhatwaLogoLayout.mark,
 )
 ```

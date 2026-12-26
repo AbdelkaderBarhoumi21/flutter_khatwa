@@ -1,7 +1,7 @@
 # 12. Photo and Avatar
 
 Figma (Brand):
-- **Photo**: *Coach and member photos. Use Avatar with an initial only when there is no photo.* 16 variants.
+- **Photo**: *Coach and member photos. Use Avatar with an initial only when there is no photo.* Properties: Person (Nour, Yassine, Selma, ...) and Size **40, 48, 56, 88**. The people are drawn illustrations (`illustration/*` colors); in the app they are real photos, so the Person property becomes the `image`.
 - **Avatar**: *Shows the first letter when there is no photo.* 12 variants.
 
 ## Files
@@ -13,7 +13,8 @@ Figma (Brand):
 
 | Size | Dart | Diameter | Letter style | Used in |
 |---|---|---|---|---|
-| 40 | `PersonPhotoSize.small` | `r40` | Label 15 | App bars, chat |
+| 40 | `PersonPhotoSize.small` | `r40` | Label 15 | Chat, lists |
+| 48 | `PersonPhotoSize.header` | `r48` | Label 15 (not in Figma, see doc 99) | Home app bar |
 | 56 | `PersonPhotoSize.medium` | `r56` | Title 20 | Coach card, lists |
 | 88 | `PersonPhotoSize.large` | `r88` | Display 32 | Profile, coach page |
 
@@ -21,6 +22,8 @@ Figma (Brand):
 |---|---|---|
 | `AvatarTone.tint` | `brand/tint` | `brand/on-tint` |
 | `AvatarTone.deep` | `brand/deep` | `fixed/white` |
+
+The Avatar set in Figma still has only 40, 56 and 88. Size 48 exists for Photo only (the Home app bar). When the Home app bar has no photo, the fallback avatar uses 48 with the Label 15 letter.
 
 ## Why
 - **`.r` for circles.** The diameter uses `.r` so a photo stays round on every phone.
@@ -37,10 +40,13 @@ import '../../theme/theme_context.dart';
 import '../../tokens/app_sizes.dart';
 import '../../tokens/app_typography.dart';
 
-/// Photo and avatar sizes of Figma: 40, 56 and 88.
+/// Photo and avatar sizes of Figma: 40, 48, 56 and 88.
 enum PersonPhotoSize {
-  /// App bars, chat.
+  /// Chat, lists.
   small,
+
+  /// Home app bar (Photo only in Figma).
+  header,
 
   /// Coach card, lists.
   medium,
@@ -51,13 +57,14 @@ enum PersonPhotoSize {
   /// Scaled with `.r`: the circle stays round.
   double get dimension => switch (this) {
     small => AppSizes.r40,
+    header => AppSizes.r48,
     medium => AppSizes.r56,
     large => AppSizes.r88,
   };
 
   /// Text style of the letter when there is no photo.
   TextStyle get initialStyle => switch (this) {
-    small => AppTypography.label15,
+    small || header => AppTypography.label15,
     medium => AppTypography.title20,
     large => AppTypography.display32,
   };

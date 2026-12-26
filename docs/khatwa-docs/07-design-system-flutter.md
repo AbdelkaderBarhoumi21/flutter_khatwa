@@ -129,7 +129,7 @@ abstract final class AppSizes {
 
   static double get screenPadding => w24;      // space/24
   static double get buttonHeight => h45;       // height/button
-  static double get fieldHeight => h45;        // height/field (variable says 52, spec says 45)
+  static double get fieldHeight => h45;        // height/field = height/button
   static double get radiusLg => r20;           // radius/lg
   static const double radiusFull = 999;        // radius/full
 }
@@ -149,12 +149,12 @@ Build these first. Together they make most screens.
 
 | Figma component | Flutter widget | Options |
 |---|---|---|
-| Logo | `KhatwaLogo` | tone, size, layout (horizontal, stacked, mark only) |
+| Logo | `KhatwaLogo` | tone (brand, inverse), layout (row, row large, stacked, mark) |
 | Button | `AppButton` | style (primary, secondary, ghost, outline, danger, inverse, wallet), icon, `isLoading` |
 | Icon button | `AppIconButton` | style, icon, label for screen readers |
 | Bottom nav | `AppBottomNav` | current index |
 | App bar | `AppTopBar` | title, back or close, one action |
-| Home app bar | `HomeAppBar` | unread, photo |
+| Home app bar | `HomeAppBar` | style (deep, light), unread; bell and photo 48, logo row large |
 | Status chip | `StatusChip` | state, icon, label |
 | Filter chip | `AppFilterChip` | selected |
 | Segmented control | `AppSegmented` | 2 or 3 options |
@@ -164,13 +164,13 @@ Build these first. Together they make most screens.
 | Choice card | `ChoiceCard` | selected, value |
 | Text field | `AppTextField` | label, helper, error |
 | OTP cell | `OtpInput` | error |
-| Banner | `AppBanner` | info, warn, error, ok. Neutral card, only the round icon is colored |
+| Banner | `AppBanner` | info, warn, error, ok. Neutral card with a hairline border, only the round icon is colored |
 | State message | `StateMessage` | empty, warning, error. No buttons: they go in the screen footer |
 | Skeleton card | `SkeletonCard` | coach, row |
 | Step bars | `StepBars` | filled 0 to 7, on deep |
 | Progress line | `ProgressLine` | value 0 to 1 |
 | Metric | `MetricTile` | value, label |
-| Photo, Avatar | `PersonPhoto` | size, falls back to the initial |
+| Photo, Avatar | `PersonPhoto` | size 40, 48, 56, 88, falls back to the initial |
 | Coach card | `CoachCard` | coach |
 | Chat bubble, Composer | `ChatBubble`, `Composer` | from user or assistant |
 | Call control | `CallButton` | default, off, end |

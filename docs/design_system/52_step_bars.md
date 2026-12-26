@@ -13,6 +13,7 @@ Figma (Content): *Khatwa signature. Every progress value is drawn as rising step
 |---|---|---|
 | Steps | 7, one per day of the week | `StepBars.stepCount` |
 | Heights | 12, 16, 20, 24, 28, 32, 36 | `heightOf(i)` = `h8 + i × h4` |
+| Frame | height 44: the tallest step (36) plus 8 free on top; steps sit on the bottom | `AppSizes.h44` |
 | Gap | 8 | `AppSizes.w8` |
 | Radius | 6 | `AppSizes.borderRadiusXs` |
 | Filled | 0 to 7 | `filled` |
@@ -83,7 +84,7 @@ class StepBars extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: true,
       child: SizedBox(
-        height: heightOf(stepCount),
+        height: AppSizes.h44, // Figma frame: 36 + 8 headroom
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: AppSizes.w8,
