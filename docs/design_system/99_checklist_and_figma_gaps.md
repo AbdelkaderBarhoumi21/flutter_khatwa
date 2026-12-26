@@ -4,7 +4,6 @@
 
 | Topic | Figma says | Code does | Ask the designer |
 |---|---|---|---|
-| Avatar 48 | Photo has a size 48 (Home app bar). Avatar has only 40, 56, 88, so the letter style for 48 is not drawn | Label 15 (`PersonPhotoSize.header`) | Add Avatar 48, or confirm Label 15 |
 | Status bar, Home indicator | Components with fixed heights (54, 34) | Not drawn. `SafeArea` reads the real phone values | Nothing; mark them "reference only" |
 | `layout/content-width`, `layout/card-content-width` | 345, 305 | Not constants. Content stretches inside the padding | Nothing |
 | `Dir = LTR, RTL` on every component | A variant property | Not a parameter. Directional padding and alignment do it | Nothing |
@@ -26,6 +25,7 @@
 | `height/field` | variable 52, spec 45 (a gap) | alias of `height/button`, 45. Gap closed (docs 01, 04) |
 | Logo | Tone Light/Deep; Layout Horizontal/Stacked/Mark only; Size Header/Small/Large | Tone **Brand/Inverse**; Layout **Row** (mark 32, Title 20, gap 8), **Row large** (mark 40, Title 24, gap 12), **Stacked** (mark 88, Display 32, gap 16), **Mark** (64). `KhatwaLogoSize` removed (doc 11) |
 | Photo | sizes 40, 56, 88 | adds **48** (`PersonPhotoSize.header`); people are drawn illustrations in Figma (doc 12) |
+| Avatar | sizes 40, 56, 88 (12 variants) | adds **48** with a Label 15 letter (16 variants), so the Home app bar fallback matches the photo (doc 12) |
 | Home app bar | logo header size, bell 40, dot 8 from the corner, photo 40 | logo **Row large**, bell **48**, dot **12** from top and end, photo **48**; bar 345 × 48 (doc 41) |
 | Banner | `bg/raised` card with Shadow/Card | `bg/raised` card with a **1 px `border/hairline`**, no shadow (doc 60) |
 | Step bars | box as high as the tallest step (36) | frame **44**: 8 free above the tallest step (doc 52) |

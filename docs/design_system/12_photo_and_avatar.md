@@ -2,7 +2,7 @@
 
 Figma (Brand):
 - **Photo**: *Coach and member photos. Use Avatar with an initial only when there is no photo.* Properties: Person (Nour, Yassine, Selma, ...) and Size **40, 48, 56, 88**. The people are drawn illustrations (`illustration/*` colors); in the app they are real photos, so the Person property becomes the `image`.
-- **Avatar**: *Shows the first letter when there is no photo.* 12 variants.
+- **Avatar**: *Shows the first letter when there is no photo.* 16 variants: Size 40, 56, 88, 48 × Tone × Dir.
 
 ## Files
 | File | Status |
@@ -14,7 +14,7 @@ Figma (Brand):
 | Size | Dart | Diameter | Letter style | Used in |
 |---|---|---|---|---|
 | 40 | `PersonPhotoSize.small` | `r40` | Label 15 | Chat, lists |
-| 48 | `PersonPhotoSize.header` | `r48` | Label 15 (not in Figma, see doc 99) | Home app bar |
+| 48 | `PersonPhotoSize.header` | `r48` | Label 15 | Home app bar |
 | 56 | `PersonPhotoSize.medium` | `r56` | Title 20 | Coach card, lists |
 | 88 | `PersonPhotoSize.large` | `r88` | Display 32 | Profile, coach page |
 
@@ -23,7 +23,7 @@ Figma (Brand):
 | `AvatarTone.tint` | `brand/tint` | `brand/on-tint` |
 | `AvatarTone.deep` | `brand/deep` | `fixed/white` |
 
-The Avatar set in Figma still has only 40, 56 and 88. Size 48 exists for Photo only (the Home app bar). When the Home app bar has no photo, the fallback avatar uses 48 with the Label 15 letter.
+Size 48 is for the Home app bar. Photo and Avatar both have it, so when the Home app bar has no photo, the fallback avatar is 48 with a Label 15 letter.
 
 ## Why
 - **`.r` for circles.** The diameter uses `.r` so a photo stays round on every phone.
@@ -45,7 +45,7 @@ enum PersonPhotoSize {
   /// Chat, lists.
   small,
 
-  /// Home app bar (Photo only in Figma).
+  /// Home app bar.
   header,
 
   /// Coach card, lists.
