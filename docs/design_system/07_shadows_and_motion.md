@@ -10,7 +10,7 @@
 
 | Figma | Dart | Value | Used by |
 |---|---|---|---|
-| Shadow/Card | `AppShadows.card` | y 2, blur 8, `#0D1712` 5% | Banner, switch thumb, selected segment |
+| Shadow/Card | `AppShadows.card` | y 2, blur 8, `#0D1712` 5% | Switch thumb, selected segment (the Banner now uses a hairline border, doc 60) |
 | Shadow/Floating | `AppShadows.floating` | y 8, blur 24, `#0D1712` 12% | Bottom nav, floating elements |
 
 ## Figma spec: motion

@@ -11,20 +11,22 @@ Figma (Navigation): *Deep sits in the green Home header, which stays pinned whil
 
 | Part | Value | Dart |
 |---|---|---|
-| Logo | `KhatwaLogo` header size | doc 11 |
-| Bell | circle 40, icon 24 | `AppSizes.r40`, `AppSizes.icon24` |
-| Unread dot | 8, 8 from top and end | `AppSizes.r8`, `AppSizes.h8`, `AppSizes.w8` |
-| Photo | 40 | `PersonPhotoSize.small` |
-| Gap | 12 | `AppSizes.w12` |
+| Bar | 345 × 48, space between, properties Dir, Style, Show unread | `Row` + `Spacer`, height from its children (48) |
+| Logo | Row large: mark 40, Title 24 | `KhatwaLogoLayout.rowLarge` (doc 11) |
+| Bell | circle 48, icon 24 | `AppSizes.r48`, `AppSizes.icon24` |
+| Unread dot | 8, 12 from top and end | `AppSizes.r8`, `AppSizes.h12`, `AppSizes.w12` |
+| Photo | 48 | `PersonPhotoSize.header` (doc 12) |
+| Gap between bell and photo | 12 | `AppSizes.w12` |
 
 | Style | Logo tone | Bell circle | Bell icon | Dot |
 |---|---|---|---|---|
-| `HomeAppBarStyle.deep` | `onDeep` | `brand/deep-raised` | `brand/on-deep` | `fixed/pose` |
-| `HomeAppBarStyle.light` | `onLight` | `bg/surface` | `text/primary` | `brand/primary` |
+| `HomeAppBarStyle.deep` | `inverse` | `brand/deep-raised` | `brand/on-deep` | `fixed/pose` |
+| `HomeAppBarStyle.light` | `brand` | `bg/surface` | `text/primary` | `brand/primary` |
 
 ## Why
 - **The unread dot is drawn, not a number.** Home stays calm; the count is on the notifications screen.
 - **Labels for the bell and the photo** come in as parameters, for screen readers.
+- **Bell and photo are 48**, so both are full 48 px tap targets without extra padding.
 
 ### `lib/core/design_system/widgets/navigation/home_app_bar.dart`
 
@@ -85,8 +87,8 @@ class HomeAppBar extends StatelessWidget {
       children: [
         KhatwaLogo(
           wordmark: wordmark,
-          size: KhatwaLogoSize.header,
-          tone: isDeep ? KhatwaLogoTone.onDeep : KhatwaLogoTone.onLight,
+          layout: KhatwaLogoLayout.rowLarge,
+          tone: isDeep ? KhatwaLogoTone.inverse : KhatwaLogoTone.brand,
         ),
         const Spacer(),
         _BellButton(
@@ -106,7 +108,7 @@ class HomeAppBar extends StatelessWidget {
             child: PersonPhoto(
               image: photo,
               initial: initial,
-              size: PersonPhotoSize.small,
+              size: PersonPhotoSize.header,
             ),
           ),
         ),
@@ -145,7 +147,7 @@ class _BellButton extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           child: SizedBox.square(
-            dimension: AppSizes.r40,
+            dimension: AppSizes.r48,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -156,8 +158,8 @@ class _BellButton extends StatelessWidget {
                 ),
                 if (hasUnread)
                   PositionedDirectional(
-                    top: AppSizes.h8,
-                    end: AppSizes.w8,
+                    top: AppSizes.h12,
+                    end: AppSizes.w12,
                     child: Container(
                       width: AppSizes.r8,
                       height: AppSizes.r8,

@@ -63,7 +63,7 @@ Nothing to type here. Keep this page open while you read Figma: it gives the Dar
 | `height/icon-button` | 44 | `AppSizes.iconButton` |
 | `height/segmented` | 44 | `AppSizes.segmentedHeight` |
 | `height/button` | 45 | `AppSizes.buttonHeight` |
-| `height/field` | 52 in the variable, 45 in the spec (doc 99) | `AppSizes.fieldHeight` = 45 |
+| `height/field` | 45 (an alias of `height/button` in Figma) | `AppSizes.fieldHeight` = 45 |
 | `height/app-bar` | 48 | `AppSizes.appBarHeight` |
 | `height/nav-item` | 50 | `AppSizes.navItemHeight` |
 | `height/status-bar` | 54 | drawn by the phone |

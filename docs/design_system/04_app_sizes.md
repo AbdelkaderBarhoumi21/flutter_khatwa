@@ -41,7 +41,7 @@
 | `iconButton` | `r44` | `height/icon-button` |
 | `segmentedHeight` | `h44` | `height/segmented` |
 | `buttonHeight` | `h45` | `height/button` |
-| `fieldHeight` | `h45` | `height/field` (see doc 99) |
+| `fieldHeight` | `h45` | `height/field` (alias of `height/button`) |
 | `appBarHeight` | `h48` | `height/app-bar` |
 | `navItemHeight` | `h50` | `height/nav-item` |
 | `composerHeight` | `h56` | `height/composer` |
@@ -267,7 +267,7 @@ abstract final class AppSizes {
   /// `height/button`: every button.
   static double get buttonHeight => h45;
 
-  /// `height/field`: text fields. Same as a button (see doc 01).
+  /// `height/field`: text fields. An alias of `height/button` in Figma.
   static double get fieldHeight => h45;
 
   /// `height/app-bar`: top bar.
