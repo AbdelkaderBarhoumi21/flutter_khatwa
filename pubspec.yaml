@@ -75,15 +75,15 @@ flutter:
   assets:
     - assets/brand/ # khatwa_mark.svg, exported from Figma (docs/design_system/02)
 
-  # Readex Pro, for English and Arabic. The family name must match
-  # AppTypography.fontFamily. Uncomment once the three .ttf files are in
-  # assets/fonts/ (docs/design_system/02): a missing file breaks the build.
-  # fonts:
-  #   - family: ReadexPro
-  #     fonts:
-  #       - asset: assets/fonts/ReadexPro-Regular.ttf # 400: Body, Caption
-  #         weight: 400
-  #       - asset: assets/fonts/ReadexPro-Medium.ttf # 500: Label
-  #         weight: 500
-  #       - asset: assets/fonts/ReadexPro-SemiBold.ttf # 600: Title, Display, Number
-  #         weight: 600
+  # Readex Pro, for English and Arabic (docs/design_system/02).
+  # The family name must match AppTypography.fontFamily.
+  # License: SIL Open Font License, see assets/fonts/OFL.txt.
+  fonts:
+    - family: ReadexPro
+      fonts:
+        - asset: assets/fonts/ReadexPro-Regular.ttf # 400: Body, Caption
+          weight: 400
+        - asset: assets/fonts/ReadexPro-Medium.ttf # 500: Label
+          weight: 500
+        - asset: assets/fonts/ReadexPro-SemiBold.ttf # 600: Title, Display, Number
+          weight: 600
