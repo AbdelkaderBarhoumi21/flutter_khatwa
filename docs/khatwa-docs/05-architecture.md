@@ -9,26 +9,28 @@ Khatwa uses **Clean Architecture, split by feature, with Riverpod 3**.
 ```mermaid
 flowchart LR
   subgraph Presentation
-    W[Screen and widgets] --> C[Controller: Riverpod Notifier]
+    W[Screen and widgets] --> N[Notifier]
   end
   subgraph Domain
-    U[Use case] --> R[Repository interface]
+    U[Use case, optional] --> R[Repository interface]
     E[Entities and rules]
   end
   subgraph Data
-    RI[Repository implementation] --> A[API service]
-    RI --> D[(Local database)]
+    RI[Repository implementation] --> RDS[Remote data source]
+    RI --> LDS[Local data source]
+    RDS --> A[Supabase / Edge Functions]
+    LDS --> D[(Local database)]
   end
-  C --> U
-  C --> R
+  N --> U
+  N --> R
   RI -. implements .-> R
 ```
 
 | Layer | Contains | Knows about | Never contains |
 |---|---|---|---|
-| **Presentation** | Screens, widgets, controllers | Domain | HTTP, SQL, price calculations |
+| **Presentation** | Screens, widgets, notifiers | Domain | HTTP, SQL, price calculations |
 | **Domain** | Entities, rules, repository interfaces, use cases | Nothing else. Pure Dart | `import 'package:flutter/...'` |
-| **Data** | DTOs, API services, database, repository implementations | Domain | Widgets, `BuildContext` |
+| **Data** | Data sources, models (DTOs), repository implementations | Domain | Widgets, `BuildContext` |
 
 This matches Flutter's own [architecture guide](https://docs.flutter.dev/app-architecture/guide): views, view models, repositories and services, with an optional domain layer. Khatwa needs the domain layer because it has real rules (doc 04).
 
@@ -53,16 +55,27 @@ lib/
     calls/  training/  food/  assistant/  map/  runs/  checkin/
     sharing/  reminders/  profile/  lab/
       <each feature>/
-        domain/            entities, repository interface, use cases
-        data/              dto, api, dao, repository implementation
-        presentation/      screens, widgets, controllers
+        data/
+          datasources/     remote (Supabase) and local (Drift) data sources
+          models/          DTOs: JSON or rows ⇄ entities
+          repositories/    repository implementations
+          providers.dart   picks each implementation
+        domain/
+          entities/
+          repositories/    interfaces
+          usecases/        optional: multi-repository flows and real rules
+        presentation/
+          notifiers/
+          screens/
+          widgets/
 ```
 
-Three limits keep features independent:
+Four limits keep features independent:
 
 1. A feature may import another feature's `domain`, never its `data` or `presentation`.
 2. Two features share a widget? Move it to `core/design_system`.
-3. Do not create an empty layer. A feature with no rules, such as About, needs only `presentation`.
+3. Do not create an empty folder. A feature with no rules, such as About, needs only `presentation/screens/`.
+4. Only `data/datasources/` imports `supabase_flutter`, `firebase_*`, Drift or `shared_preferences`.
 
 ## Riverpod 3 in Khatwa
 
@@ -76,7 +89,7 @@ From [What's new in Riverpod 3](https://riverpod.dev/docs/whats_new):
 |---|---|
 | One `Ref` type | Write `Ref ref` everywhere |
 | Failed providers **retry automatically** | We limit it (below). The default is up to 10 tries |
-| `ref.mounted` | Check it after every `await` in a controller |
+| `ref.mounted` | Check it after every `await` in a notifier |
 | Providers pause when their widget is hidden | Keep live calls and runs in `keepAlive` providers |
 | `AsyncValue` is sealed | Use `switch`, and the compiler finds missing cases |
 | `StateProvider`, `StateNotifierProvider`, `ChangeNotifierProvider` are legacy | Do not use them |
@@ -94,24 +107,32 @@ From [What's new in Riverpod 3](https://riverpod.dev/docs/whats_new):
 
 ### Dependency injection
 
-The interface lives in `domain`. The provider in `data` decides which class is used.
+The repository interface lives in `domain`. `data/providers.dart` decides which classes are used: the data sources get the clients, the repository gets the data sources.
 
 ```dart
-// features/coaches/domain/coach_repository.dart
+// features/coaches/domain/repositories/coach_repository.dart
 abstract interface class CoachRepository {
   Future<List<Coach>> search(CoachFilter filter);
   Future<Coach> byId(String id);
 }
 
-// features/coaches/data/coach_repository_provider.dart
+// features/coaches/data/providers.dart
+@Riverpod(keepAlive: true)
+CoachRemoteDataSource coachRemoteDataSource(Ref ref) =>
+    SupabaseCoachRemoteDataSource(ref.watch(supabaseClientProvider));
+
+@Riverpod(keepAlive: true)
+CoachLocalDataSource coachLocalDataSource(Ref ref) =>
+    DriftCoachLocalDataSource(ref.watch(appDatabaseProvider));
+
 @Riverpod(keepAlive: true)
 CoachRepository coachRepository(Ref ref) => CoachRepositoryImpl(
-      api: ref.watch(coachApiProvider),
-      dao: ref.watch(coachDaoProvider),
+      remote: ref.watch(coachRemoteDataSourceProvider),
+      local: ref.watch(coachLocalDataSourceProvider),
     );
 ```
 
-In tests and in early development, override this one provider with a fake.
+In early development and in notifier tests, override `coachRepositoryProvider` with a fake. In repository tests, give `CoachRepositoryImpl` fake data sources.
 
 ### Reading data for a screen
 
@@ -145,11 +166,11 @@ class CoachesView extends ConsumerWidget {
 
 The order matters. Checking `value` first keeps old data on screen while a refresh runs or fails, which is the behaviour described in doc 03. `CoachFilter` needs `==`, so make it a Freezed class. Otherwise every rebuild creates a new provider.
 
-### A controller with actions
+### A notifier with actions
 
 ```dart
 @riverpod
-class RatingController extends _$RatingController {
+class RatingNotifier extends _$RatingNotifier {
   @override
   FutureOr<void> build() {}
 
@@ -250,11 +271,11 @@ With separate booleans (`isLoading`, `isConnected`, `hasError`) you could be con
 
 ## Use cases: only when they earn their place
 
-Write a use case when an action **joins several repositories** or **holds a real rule**.
+Write a use case when an action **joins several repositories** or **holds a real rule**. It lives in `domain/usecases/` and its name ends in `UseCase`.
 
 ```dart
-final class FinishWorkout {
-  const FinishWorkout(this._workouts, this._outbox, this._clock);
+final class FinishWorkoutUseCase {
+  const FinishWorkoutUseCase(this._workouts, this._outbox, this._clock);
   final WorkoutRepository _workouts;
   final Outbox _outbox;
   final Clock _clock;
@@ -296,7 +317,7 @@ Formatting ("46.500 TND", "46.500 د.ت") belongs in presentation, because it de
 5. No text in widgets. Use the localisation files, even for one word.
 6. Comments explain **why**, not what.
 7. No `print`. Use one logger that hides tokens and phone numbers.
-8. `BuildContext` never goes into a controller or repository. The screen listens and navigates.
+8. `BuildContext` never goes into a notifier or repository. The screen listens and navigates.
 9. Time comes from an injected `Clock`, so tests can control it.
 10. Delete unused code. Git remembers it.
 

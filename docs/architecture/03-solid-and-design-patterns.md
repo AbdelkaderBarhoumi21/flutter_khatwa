@@ -10,13 +10,14 @@ Each principle and pattern below points to **real code in these docs**, so you c
 | **O**pen/closed | Add without editing old code | A new button style is a new value of `AppButtonVariant` with its own palette. `AppButton.build` does not change. A new token is added once to `AppColors` and both themes get it through `AppTheme._build` |
 | **L**iskov substitution | A replacement keeps the promise | Any `SettingsRepository` (shared preferences, a fake in tests) returns the same defaults for unknown values |
 | **I**nterface segregation | Small, focused interfaces | Map colors are a separate `AppMapColors` extension, so screens without maps never see them. `SettingsRepository` has only what settings need |
-| **D**ependency inversion | Depend on interfaces, not classes | `ThemeModeController` depends on `SettingsRepository`, never on `SharedPreferencesWithCache`. Widgets get texts and callbacks, never a repository |
+| **D**ependency inversion | Depend on interfaces, not classes | `ThemeModeNotifier` depends on `SettingsRepository`, never on `SharedPreferencesWithCache`. `SettingsRepositoryImpl` depends on `SettingsLocalDataSource`, never on the package. Widgets get texts and callbacks, never a repository |
 
 ## Design patterns
 
 | Pattern | Where | Problem it solves |
 |---|---|---|
 | **Repository** | `SettingsRepository`, later every feature | Screens do not care where data comes from |
+| **Data source** | `SettingsLocalDataSource`, later `CoachRemoteDataSource` and others | One class per technology; the repository mixes remote and local and stays easy to test |
 | **Strategy** | `AppButtonVariant.palette()`, `StatusTone.palette()`, `CallButtonVariant.palette()` | Each variant owns its colors. No `if (style == ...)` in widgets |
 | **Factory** | `AppTheme.light()`, `AppTheme.dark()`, `AppColorScheme.from()`, `Failure.from()` | One place decides how an object is built |
 | **Builder** | `AppTheme._build(colors, mapColors, brightness)` | A big `ThemeData` assembled from small parts (`AppComponentThemes`) |

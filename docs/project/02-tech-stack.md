@@ -138,11 +138,18 @@ khatwa/
       network/
       riverpod/
       storage/
+      firebase/
     features/
       settings/
-        domain/
         data/
+          datasources/
+          repositories/
+          providers.dart
+        domain/
+          entities/
+          repositories/
         presentation/
+          notifiers/
     dev/                   developer screens, debug builds only
   test/
 ```

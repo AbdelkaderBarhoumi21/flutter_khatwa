@@ -24,14 +24,14 @@ Every file with `@riverpod` has a `part 'file_name.g.dart';` line. The generator
 | Give a service or repository to others | `@Riverpod(keepAlive: true)` function | `settingsRepositoryProvider` |
 | Read data once | `@riverpod Future<T> name(Ref ref)` | `coachListProvider` |
 | Follow data that changes | `@riverpod Stream<T> name(Ref ref)` | `bookingStatusProvider` |
-| A screen or app state with actions | `@riverpod class Name extends _$Name` | `themeModeControllerProvider` |
+| A screen or app state with actions | `@riverpod class NameNotifier extends _$NameNotifier` | `nameProvider` (the `Notifier` suffix is dropped) |
 | Text being typed, a toggle inside one widget | `StatefulWidget` state | none. Not everything is a provider |
 
 `keepAlive: true` means "never dispose". Use it for services and app-wide state (theme, language, router). Screen data uses the default, so it is disposed when nobody watches it.
 
 ## Dependency injection, step by step
 
-The interface lives in **domain**. The provider in **data** decides which class is used.
+Interfaces live in **domain** (repositories) and in **data** (data sources). `data/providers.dart` decides which classes are used: the data source gets the client, the repository gets the data source.
 
 ```dart
 // domain: the contract
@@ -40,14 +40,19 @@ abstract interface class SettingsRepository {
   Future<void> saveTheme(ThemePreference value);
 }
 
-// data: the choice
+// data/providers.dart: the choice
+@Riverpod(keepAlive: true)
+SettingsLocalDataSource settingsLocalDataSource(Ref ref) {
+  return SharedPrefsSettingsLocalDataSource(ref.watch(sharedPreferencesProvider));
+}
+
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) {
-  return SharedPrefsSettingsRepository(ref.watch(sharedPreferencesProvider));
+  return SettingsRepositoryImpl(ref.watch(settingsLocalDataSourceProvider));
 }
 ```
 
-The controller asks for `settingsRepositoryProvider` and only sees the interface. In tests:
+The notifier asks for `settingsRepositoryProvider` and only sees the interface. In tests:
 
 ```dart
 final container = ProviderContainer.test(
@@ -66,13 +71,15 @@ final container = ProviderContainer.test(
 
 Now every provider can read the store **synchronously**. That is why the theme is right on the first frame, with no flash.
 
-## A controller with actions
+## A notifier with actions
 
-The theme controller (full code in [06-example-feature-settings.md](06-example-feature-settings.md)):
+Notifiers live in `presentation/notifiers/`, and their class names end in `Notifier`. riverpod_generator drops that suffix, so `ThemeModeNotifier` gives `themeModeProvider`.
+
+The theme notifier (full code in [06-example-feature-settings.md](06-example-feature-settings.md)):
 
 ```dart
 @Riverpod(keepAlive: true)
-class ThemeModeController extends _$ThemeModeController {
+class ThemeModeNotifier extends _$ThemeModeNotifier {
   @override
   ThemeMode build() =>
       _toThemeMode(ref.watch(settingsRepositoryProvider).readTheme());
@@ -88,7 +95,7 @@ For an action that can fail (send a rating, book a slot), the state is an `Async
 
 ```dart
 @riverpod
-class RatingController extends _$RatingController {
+class RatingNotifier extends _$RatingNotifier {
   @override
   FutureOr<void> build() {}
 
@@ -153,7 +160,7 @@ Rebuild less with `select`: `ref.watch(bookingProvider.select((b) => b.total))`.
 |---|---|
 | One `Ref` type | Write `Ref ref` everywhere |
 | Failed providers retry automatically (up to 10 times) | We allow 3 retries, network failures only: `core/riverpod/retry_policy.dart` |
-| `ref.mounted` | Check it after every `await` in a controller |
+| `ref.mounted` | Check it after every `await` in a notifier |
 | Providers pause when their widget is hidden | Keep live calls and runs in `keepAlive` providers |
 | `AsyncValue` is sealed | Use `switch`; the compiler finds missing cases |
 | `StateProvider`, `StateNotifierProvider`, `ChangeNotifierProvider` are legacy | Do not use them |

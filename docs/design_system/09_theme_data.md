@@ -551,7 +551,7 @@ ScreenUtilInit(
   builder: (context, _) => MaterialApp.router(
     theme: AppTheme.light(),
     darkTheme: AppTheme.dark(),
-    themeMode: themeMode,        // from ThemeModeController
+    themeMode: themeMode,        // from ThemeModeNotifier
   ),
 );
 

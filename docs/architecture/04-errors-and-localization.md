@@ -6,10 +6,11 @@ Repositories translate every technical error (HTTP, Postgres, plugin) into a `Fa
 
 ```mermaid
 flowchart LR
-  E[PostgrestException, SocketException, ...] --> R[Repository implementation]
+  E[PostgrestException, SocketException, ...] --> DS[Data source]
+  DS -- rethrows raw --> R[Repository implementation]
   R -- throws --> F[Failure]
-  F --> C[Controller AsyncValue.error]
-  C --> V[FailureView]
+  F --> N[Notifier AsyncValue.error]
+  N --> V[FailureView]
 ```
 
 ### `lib/core/error/failure.dart`

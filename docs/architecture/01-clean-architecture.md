@@ -7,30 +7,52 @@ Khatwa uses **Clean Architecture, split by feature**, with **Riverpod 3** connec
 ```mermaid
 flowchart LR
   subgraph Presentation
-    W[Screens and widgets] --> C[Controllers: Riverpod Notifiers]
+    W[Screens and widgets] --> N[Notifiers]
   end
   subgraph Domain
-    U[Use cases] --> R[Repository interfaces]
-    E[Entities and rules]
+    U[Use cases, optional] --> R[Repository interfaces]
+    E[Entities]
   end
   subgraph Data
-    RI[Repository implementations] --> A[Supabase / API services]
-    RI --> D[(Local storage)]
+    RI[Repository implementations] --> DS[Data sources]
+    DS --> API[Supabase / Edge Functions]
+    DS --> DB[(Local storage)]
   end
-  C --> U
-  C --> R
+  N --> U
+  N --> R
   RI -. implements .-> R
 ```
 
 | Layer | Contains | May import | Never contains |
 |---|---|---|---|
-| **Presentation** | Screens, widgets, controllers | Domain, design system | SQL, HTTP, Supabase, price math |
-| **Domain** | Entities, value objects, rules, repository interfaces, use cases | Nothing but Dart and `core/error` | `package:flutter`, `package:supabase_flutter` |
-| **Data** | DTOs, API and database services, repository implementations | Domain | Widgets, `BuildContext` |
+| **Presentation** | Screens, widgets, notifiers | Domain, design system | SQL, HTTP, Supabase, price math |
+| **Domain** | Entities, value objects, repository interfaces, use cases | Nothing but Dart and `core/error` | `package:flutter`, `package:supabase_flutter` |
+| **Data** | Data sources, models (DTOs), repository implementations | Domain | Widgets, `BuildContext` |
 
 **The one rule:** arrows point to the domain. The domain never imports the other two layers.
 
-Why it matters here: the backend may move from Supabase to your own Axum API. Only `data/` changes. Screens, controllers and rules stay as they are.
+Why it matters here: the backend may move from Supabase to your own Axum API. Only `data/` changes. Screens, notifiers and rules stay as they are.
+
+## The call chain
+
+```
+Screen ──watch/read──▶ Notifier ──▶ (Use case) ──▶ Repository interface
+                                                         ▲
+                                       Repository impl ──┘ ──▶ Data source ──▶ Supabase / Drift / prefs
+```
+
+| Part | Job | Returns | Throws |
+|---|---|---|---|
+| **Data source** | Talks to one technology: a Supabase table, an Edge Function, Drift, shared preferences. Nothing else | Models (DTOs) or raw values | Raw exceptions (`PostgrestException`, `SocketException`) |
+| **Repository impl** | Chooses remote or local, maps model → entity, maps exception → `Failure` | Entities | `Failure` only |
+| **Use case** (optional) | Joins several repositories, or holds a real rule | Entities | `Failure` |
+| **Notifier** | Holds what the screen shows, exposes actions | `AsyncValue<T>` or plain state | nothing: errors become `AsyncError` |
+
+### Why a data source between the repository and Supabase
+
+1. **Tests.** Supabase's query chain (`from().select().eq().order()`) is very hard to mock. A data source has small methods like `fetchCoaches(filter)`. The repository test fakes the data source; the data source is tested against a local Supabase.
+2. **Offline.** Training, runs, check-in and sync read and write the phone first. The repository decides between the remote and local data sources. That logic should not be mixed with SQL.
+3. **One job each.** The data source speaks Supabase. The repository speaks Khatwa.
 
 ## Folders
 
@@ -47,60 +69,206 @@ lib/
   core/                        shared by all features, knows no feature
     design_system/             tokens, icons, theme, widgets
     error/                     Failure, FailureView
+    firebase/                  push, remote config, analytics providers
     l10n/                      ARB files and the l10n extension
     network/                   Supabase client provider
     riverpod/                  retry policy
-    storage/                   shared preferences provider
+    storage/                   shared preferences provider (Drift later)
+    sync/                      outbox (later)
   features/
     settings/                  the example feature (theme, language)
-      domain/
-      data/
-      presentation/
     auth/ home/ coaches/ booking/ payments/ ...   (added one by one)
   dev/                         developer-only screens
 ```
+
+### Features, matching the Figma sections
+
+| Figma section | Feature folder(s) |
+|---|---|
+| 01 Start and sign in | `auth` |
+| 02 Home | `home` |
+| 03 Coaches and booking | `coaches`, `booking` |
+| 04 Payments | `payments` |
+| 05 Khatwa Plus | `subscription` |
+| 06 Sessions and calls | `calls` |
+| 07 Training | `training` |
+| 08 Food and assistant | `food`, `assistant` |
+| 09 Map and runs | `map`, `runs` |
+| 10 Gym check-in and day pass | `checkin` |
+| 11 Profile and settings | `profile`, `settings` |
+| 12 Security and privacy | `security` |
+| 13 Links, sync and reminders | `sharing`, `sync`, `reminders` |
+| 14 Developer lab | `dev/` (debug builds only) |
+
+## Inside one feature
+
+Every feature uses the same sub-folders, so you always know where a file is.
+
+```
+features/coaches/
+  data/
+    datasources/
+      coach_remote_data_source.dart     interface + Supabase implementation
+      coach_local_data_source.dart      only if the feature works offline
+    models/
+      coach_model.dart                  JSON ⇄ CoachModel, toEntity()
+    repositories/
+      coach_repository_impl.dart        implements CoachRepository
+    providers.dart                      data source + repository providers
+  domain/
+    entities/
+      coach.dart                        final class Coach
+    repositories/
+      coach_repository.dart             abstract interface class
+    usecases/                           optional, see below
+  presentation/
+    notifiers/
+      coach_list_notifier.dart          @riverpod
+      coach_filter_notifier.dart
+    screens/
+      coaches_screen.dart
+      coach_detail_screen.dart
+    widgets/
+      coach_filter_bar.dart
+```
+
+| Folder | Holds | Naming |
+|---|---|---|
+| `data/datasources/` | One class per technology | `CoachRemoteDataSource` (interface), `SupabaseCoachRemoteDataSource` |
+| `data/models/` | DTOs: the shape of a row or JSON | `CoachModel` with `fromJson`, `toJson`, `toEntity()` |
+| `data/repositories/` | Repository implementations | `CoachRepositoryImpl` |
+| `data/providers.dart` | The providers that pick each implementation | `coachRemoteDataSourceProvider`, `coachRepositoryProvider` |
+| `domain/entities/` | Pure Dart classes the app works with | `Coach`, `Slot`, `Booking` |
+| `domain/repositories/` | What the feature needs, as interfaces | `CoachRepository` |
+| `domain/usecases/` | Multi-repository flows and real rules | `BookSessionUseCase` |
+| `presentation/notifiers/` | `Notifier`, `AsyncNotifier` and screen-data providers | `CoachListNotifier` → `coachListProvider` |
+| `presentation/screens/` | One widget per route | `CoachesScreen` |
+| `presentation/widgets/` | Pieces used only by this feature's screens | `CoachFilterBar` |
+
+### A remote feature, end to end
+
+```dart
+// data/datasources/coach_remote_data_source.dart
+abstract interface class CoachRemoteDataSource {
+  Future<List<CoachModel>> fetchCoaches({String? sport});
+}
+
+final class SupabaseCoachRemoteDataSource implements CoachRemoteDataSource {
+  const SupabaseCoachRemoteDataSource(this._client);
+  final SupabaseClient _client;
+
+  @override
+  Future<List<CoachModel>> fetchCoaches({String? sport}) async {
+    var query = _client.from('coaches').select();
+    if (sport != null) query = query.eq('sport', sport);
+    final rows = await query.order('rating', ascending: false);
+    return rows.map(CoachModel.fromJson).toList();
+  }
+}
+
+// data/repositories/coach_repository_impl.dart
+final class CoachRepositoryImpl implements CoachRepository {
+  const CoachRepositoryImpl(this._remote);
+  final CoachRemoteDataSource _remote;
+
+  @override
+  Future<List<Coach>> search({String? sport}) async {
+    try {
+      final models = await _remote.fetchCoaches(sport: sport);
+      return models.map((m) => m.toEntity()).toList();
+    } on Object catch (error) {
+      throw Failure.from(error);         // PostgrestException → ServerFailure, ...
+    }
+  }
+}
+
+// data/providers.dart
+@Riverpod(keepAlive: true)
+CoachRemoteDataSource coachRemoteDataSource(Ref ref) =>
+    SupabaseCoachRemoteDataSource(ref.watch(supabaseClientProvider));
+
+@Riverpod(keepAlive: true)
+CoachRepository coachRepository(Ref ref) =>
+    CoachRepositoryImpl(ref.watch(coachRemoteDataSourceProvider));
+
+// presentation/notifiers/coach_list_notifier.dart
+@riverpod
+Future<List<Coach>> coachList(Ref ref, {String? sport}) =>
+    ref.watch(coachRepositoryProvider).search(sport: sport);
+```
+
+No use case here: the notifier calls the repository directly.
+
+## Use cases: only when they earn their place
+
+Write a use case when an action **joins several repositories** or **holds a real rule**. It lives in `domain/usecases/`, is pure Dart, and its name ends in `UseCase`.
+
+```dart
+// features/booking/domain/usecases/book_session_usecase.dart
+final class BookSessionUseCase {
+  const BookSessionUseCase(this._booking, this._payments);
+  final BookingRepository _booking;
+  final PaymentRepository _payments;
+
+  Future<Booking> call(Slot slot) async {
+    final hold = await _booking.holdSlot(slot.id);
+    final payment = await _payments.create(hold.id);   // the server sets the amount
+    return _booking.confirm(hold.id, payment.id);
+  }
+}
+```
+
+Its provider sits next to the notifiers that use it:
+
+```dart
+@riverpod
+BookSessionUseCase bookSessionUseCase(Ref ref) => BookSessionUseCase(
+      ref.watch(bookingRepositoryProvider),
+      ref.watch(paymentRepositoryProvider),
+    );
+```
+
+| Needs a use case | Does not |
+|---|---|
+| Booking checkout: hold, pay, confirm | Coach list, coach detail |
+| Finish workout: save and write the outbox in one transaction | Profile, home, reminders, food |
+| Rep counting: pose rules on the phone | Settings |
+
+If a use case only calls `repository.byId(id)`, delete it and call the repository from the notifier. Most of Khatwa's hard rules (slot holds, payment amounts, access checks) run on the server in Edge Functions and SQL, so most features need no use case.
 
 ## Rules that keep features independent
 
 1. A feature may import another feature's `domain`, never its `data` or `presentation`.
 2. Two features need the same widget? Move it to `core/design_system`.
 3. `core/` never imports from `features/`. The design system takes texts and callbacks as parameters, never entities. (That is why `CoachCard` takes `name` and `price` strings, not a `Coach`.)
-4. Do not create an empty layer. A feature with no rules (such as About) needs only `presentation`.
+4. Do not create an empty folder. A feature with no rules (such as About) needs only `presentation/screens/`. A feature with no DTO has no `models/`.
 5. Only `app/` knows every feature: it wires routes and starts services.
+6. Only `data/datasources/` imports `supabase_flutter`, `firebase_*`, Drift or `shared_preferences`.
 
-## Inside one feature
+## The example feature
 
-The settings feature is the full example. Its code is in [06-example-feature-settings.md](06-example-feature-settings.md).
+The settings feature is the full example, through all three layers. Its code is in [06-example-feature-settings.md](06-example-feature-settings.md).
 
 ```
 features/settings/
-  domain/
-    app_settings.dart               enums: ThemePreference, LanguagePreference
-    settings_repository.dart        abstract interface class
   data/
-    shared_prefs_settings_repository.dart   implements the interface
-    settings_repository_provider.dart       picks the implementation
+    datasources/
+      settings_local_data_source.dart        reads and writes raw strings
+    repositories/
+      settings_repository_impl.dart          strings ⇄ enums
+    providers.dart
+  domain/
+    entities/
+      app_settings.dart                      enums: ThemePreference, LanguagePreference
+    repositories/
+      settings_repository.dart               abstract interface class
   presentation/
-    theme_mode_controller.dart      Notifier, used by KhatwaApp
-    locale_controller.dart          Notifier, used by KhatwaApp
+    notifiers/
+      theme_mode_notifier.dart               used by KhatwaApp
+      locale_notifier.dart                   used by KhatwaApp
 ```
 
-Follow the same shape for every feature:
-
-| File | Layer | Example for coaches |
-|---|---|---|
-| Entity | domain | `coach.dart`: `final class Coach` |
-| Repository interface | domain | `coach_repository.dart` |
-| Use case (only when it earns its place) | domain | `book_session.dart` |
-| DTO | data | `coach_dto.dart`: JSON to `Coach` |
-| Repository implementation | data | `supabase_coach_repository.dart` |
-| Repository provider | data | `coach_repository_provider.dart` |
-| Controller or data provider | presentation | `coach_list_provider.dart` |
-| Screen and its widgets | presentation | `coaches_screen.dart` |
-
-## Use cases: only when they earn their place
-
-Write a use case when an action **joins several repositories** or **holds a real rule** (booking a slot: check the hold, create the payment, write the outbox). If a use case only calls `repository.byId(id)`, delete it and call the repository from the controller.
+It has no `models/` (nothing to parse), no `usecases/` (no rule), and no `screens/` yet (the settings screen comes with the profile feature).
 
 ## Clean code rules
 
@@ -112,6 +280,6 @@ Write a use case when an action **joins several repositories** or **holds a real
 6. No text in widgets: `context.l10n.retry`, not `'Try again'`.
 7. Comments explain **why**, not what.
 8. No `print`. Use one logger that hides tokens and phone numbers.
-9. `BuildContext` never goes into a controller or repository. The screen listens and navigates.
+9. `BuildContext` never goes into a notifier or repository. The screen listens and navigates.
 10. Time comes from an injected clock, so tests control it.
 11. Delete unused code. Git remembers it.

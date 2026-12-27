@@ -76,8 +76,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/design_system/design_system.dart';
-import '../features/settings/domain/app_settings.dart';
-import '../features/settings/presentation/theme_mode_controller.dart';
+import '../features/settings/domain/entities/app_settings.dart';
+import '../features/settings/presentation/notifiers/theme_mode_notifier.dart';
 
 /// Developer-only screen that shows every shared widget, so you can
 /// compare it with Figma in light, dark and Arabic.
@@ -110,7 +110,7 @@ class _DesignSystemGalleryScreenState
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeModeControllerProvider);
+    final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark;
 
     return Directionality(
@@ -156,7 +156,7 @@ class _DesignSystemGalleryScreenState
                     trailing: TrailingSwitch(
                       value: isDark,
                       onChanged: (on) => ref
-                          .read(themeModeControllerProvider.notifier)
+                          .read(themeModeProvider.notifier)
                           .select(
                             on ? ThemePreference.dark : ThemePreference.light,
                           ),

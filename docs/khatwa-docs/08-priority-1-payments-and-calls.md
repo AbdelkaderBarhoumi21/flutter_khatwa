@@ -32,15 +32,16 @@ enum PaymentSheetResult { submitted, cancelled }
 |---|---|---|
 | Domain | `Booking`, `BookingStatus`, `Money`, `PaymentTicket` | Data and rules |
 | Domain | `BookingRepository`, `PaymentGateway` | Interfaces |
-| Domain | `PayForBooking` | Use case: ticket, sheet, then wait for confirmation |
-| Data | `BookingRepositoryImpl`, `StripePaymentGateway` | Real work |
-| Presentation | `BookingController`, `CheckoutController` | State for the screens |
+| Domain | `PayForBookingUseCase` | Use case (`domain/usecases/`): ticket, sheet, then wait for confirmation |
+| Data | `BookingRemoteDataSource` | Supabase table, Realtime and the `create-payment` Edge Function |
+| Data | `BookingRepositoryImpl`, `StripePaymentGateway` | Map models and errors; drive the payment sheet |
+| Presentation | `BookingNotifier`, `CheckoutNotifier` | State for the screens (`presentation/notifiers/`) |
 
 ### The use case
 
 ```dart
-final class PayForBooking {
-  const PayForBooking(this._bookings, this._gateway);
+final class PayForBookingUseCase {
+  const PayForBookingUseCase(this._bookings, this._gateway);
   final BookingRepository _bookings;
   final PaymentGateway _gateway;
 

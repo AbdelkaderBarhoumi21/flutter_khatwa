@@ -45,13 +45,15 @@ Screens only talk to **repository interfaces** (see [Clean Architecture](../arch
 
 ```mermaid
 flowchart LR
-  S[Screen] --> C[Controller]
-  C --> R[BookingRepository interface]
-  R -. today .-> SB[SupabaseBookingRepository]
-  R -. later .-> AX[AxumBookingRepository]
+  S[Screen] --> N[Notifier]
+  N --> R[BookingRepository interface]
+  RI[BookingRepositoryImpl] -. implements .-> R
+  RI --> D[BookingRemoteDataSource interface]
+  D -. today .-> SB[SupabaseBookingRemoteDataSource]
+  D -. later .-> AX[AxumBookingRemoteDataSource]
 ```
 
-**Plan:** build the MVP with Supabase, because the goal here is to learn Flutter. For backend practice afterwards, rebuild just the booking and payment part in Axum. It is also a good test of the architecture: if only `data/` changes, the architecture works.
+**Plan:** build the MVP with Supabase, because the goal here is to learn Flutter. For backend practice afterwards, rebuild just the booking and payment part in Axum. It is also a good test of the architecture: if only one new data source class in `data/datasources/` is needed, the architecture works.
 
 ## Set up Firebase
 
@@ -82,5 +84,6 @@ The tables, security rules and the slot function are in [khatwa-docs/06](../khat
 |---|---|
 | `lib/app/env.dart` | Reads the URL and key given at build time |
 | `lib/app/bootstrap.dart` | Starts Firebase and Supabase before the first frame |
-| `lib/core/network/supabase_client_provider.dart` | Gives the client to repository implementations |
-| `lib/features/*/data/` | The only folders that import `supabase_flutter` |
+| `lib/core/network/supabase_client_provider.dart` | Gives the client to data sources |
+| `lib/features/*/data/datasources/` | The only folders that import `supabase_flutter` |
+| `lib/core/firebase/` | Push, Remote Config and Analytics behind small interfaces; features never import `firebase_*` |

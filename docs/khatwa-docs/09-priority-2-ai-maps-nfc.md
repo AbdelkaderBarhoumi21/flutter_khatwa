@@ -23,7 +23,7 @@ flowchart LR
 | `AngleSmoother` | Domain | Average of the last 5 angles |
 | `RepCounter` | Domain | Counts. Pure Dart |
 | `ExerciseRules` | Domain | Points, limits and checks for one exercise (Strategy) |
-| `RepCounterController` | Presentation | Joins them for the screen |
+| `RepCounterNotifier` | Presentation | Joins them for the screen |
 
 ### The counter
 

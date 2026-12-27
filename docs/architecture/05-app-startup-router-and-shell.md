@@ -60,9 +60,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 part 'supabase_client_provider.g.dart';
 
-/// The Supabase client, for repository implementations only.
+/// The Supabase client, for data sources only.
 ///
-/// Screens and controllers never read it: they talk to repository
+/// Screens, notifiers and repositories never read it: they talk to repository
 /// interfaces. Moving to your own API later changes the data layer only.
 @Riverpod(keepAlive: true)
 SupabaseClient supabaseClient(Ref ref) => Supabase.instance.client;
@@ -102,7 +102,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/riverpod/retry_policy.dart';
 import '../core/storage/shared_preferences_provider.dart';
-import '../features/settings/data/shared_prefs_settings_repository.dart';
+import '../features/settings/data/datasources/settings_local_data_source.dart';
 import '../firebase_options.dart';
 import 'app.dart';
 import 'env.dart';
@@ -121,7 +121,7 @@ Future<void> bootstrap() async {
 
   final prefs = await SharedPreferencesWithCache.create(
     cacheOptions: const SharedPreferencesWithCacheOptions(
-      allowList: SharedPrefsSettingsRepository.keys,
+      allowList: SharedPrefsSettingsLocalDataSource.keys,
     ),
   );
 
@@ -154,8 +154,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../core/design_system/design_system.dart';
 import '../core/l10n/generated/app_localizations.dart';
-import '../features/settings/presentation/locale_controller.dart';
-import '../features/settings/presentation/theme_mode_controller.dart';
+import '../features/settings/presentation/notifiers/locale_notifier.dart';
+import '../features/settings/presentation/notifiers/theme_mode_notifier.dart';
 import 'router/app_router.dart';
 
 /// The root widget: theme, language and router. Nothing else.
@@ -164,8 +164,8 @@ class KhatwaApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeControllerProvider);
-    final locale = ref.watch(localeControllerProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
     final router = ref.watch(appRouterProvider);
 
     // ScreenUtil must wrap MaterialApp: every AppSizes getter and text

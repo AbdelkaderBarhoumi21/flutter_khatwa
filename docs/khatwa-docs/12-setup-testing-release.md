@@ -113,7 +113,8 @@ For each permission, handle three answers: yes, no, and "never ask again". The l
 | Kind | How many | Test what |
 |---|---|---|
 | **Unit** | Most | Every rule in doc 04, `RepCounter`, `RunRecorder`, `Money`, parsers, `SyncEngine` |
-| **Controller** | Many | States in the right order, second tap ignored, failure mapped |
+| **Notifier** | Many | States in the right order, second tap ignored, failure mapped |
+| **Repository** | Many | Models mapped to entities, raw errors mapped to `Failure`, remote or local chosen right (fake data sources) |
 | **Widget** | Some | Loading, empty, error and data for each screen |
 | **Golden** | Shared widgets | Light, dark, Arabic, big text |
 | **Integration** | 3 | Book and pay, offline workout then sync, open a link signed out |
