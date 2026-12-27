@@ -72,8 +72,23 @@ flutter:
   # (configured in l10n.yaml, docs/architecture/04).
   generate: true
 
+  # Flutter does not include sub-folders: list every folder.
   assets:
+    # Brand
     - assets/brand/ # khatwa_mark.svg, exported from Figma (docs/design_system/02)
+
+    # Illustrations: drawn art that ships in the app (Figma "Art frame" layers)
+    - assets/illustrations/onboarding/ # Onboarding 1-3
+    - assets/illustrations/subscription/ # Khatwa Plus
+    - assets/illustrations/training/ # Exercise detail
+    - assets/illustrations/sharing/ # Opened from link
+
+    # Placeholders: stand-ins for runtime content, for mocks, the gallery and
+    # early screens. Replace with real data: photos and camera (people),
+    # a map widget (maps), a generated QR code (qr).
+    - assets/placeholders/people/
+    - assets/placeholders/maps/
+    - assets/placeholders/qr/
 
   # Readex Pro, for English and Arabic (docs/design_system/02).
   # The family name must match AppTypography.fontFamily.

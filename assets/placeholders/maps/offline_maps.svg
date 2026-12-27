@@ -1,0 +1,22 @@
+<svg width="345" height="200" viewBox="0 0 345 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2603_7887)">
+<g clip-path="url(#clip1_2603_7887)">
+<path d="M393 -326H0V526H393V-326Z" fill="#ECEFEA"/>
+<path d="M20 -76L130 -106L165 19L45 54L20 -76Z" fill="#D3E7D2"/>
+<path d="M240 194L370 164L393 274V334L265 354L240 194Z" fill="#D3E7D2"/>
+<path d="M190 -86L250 -101L275 -6L212 9L190 -86Z" fill="#E1E6DF"/>
+<path d="M60 104L150 82L172 174L85 194L60 104Z" fill="#E1E6DF"/>
+<path d="M200 74L300 52L318 124L218 148L200 74Z" fill="#E1E6DF"/>
+<path d="M-10 84L403 -16M-10 234L403 139M-10 404L403 314M40 -336L230 536M170 -336L360 536M-10 -111L290 -186M300 -206L403 74" stroke-width="16" stroke="white"/>
+<path d="M-10 314L403 222M-10 154L403 59M110 -336L295 536M-20 -126L140 536" stroke-width="7" stroke="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_2603_7887">
+<path d="M0 20C0 8.95431 8.95431 0 20 0H325C336.046 0 345 8.95431 345 20V180C345 191.046 336.046 200 325 200H20C8.9543 200 0 191.046 0 180V20Z" fill="white"/>
+</clipPath>
+<clipPath id="clip1_2603_7887">
+<rect width="393" height="200" fill="white"/>
+</clipPath>
+</defs>
+</svg>

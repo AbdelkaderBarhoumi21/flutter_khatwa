@@ -1,0 +1,23 @@
+<svg width="345" height="380" viewBox="0 0 345 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2603_5838)">
+<g clip-path="url(#clip1_2603_5838)">
+<path d="M393 -230H0V622H393V-230Z" fill="#ECEFEA"/>
+<path d="M20 20L130 -10L165 115L45 150L20 20Z" fill="#D3E7D2"/>
+<path d="M240 290L370 260L393 370V430L265 450L240 290Z" fill="#D3E7D2"/>
+<path d="M190 10L250 -5L275 90L212 105L190 10Z" fill="#E1E6DF"/>
+<path d="M60 200L150 178L172 270L85 290L60 200Z" fill="#E1E6DF"/>
+<path d="M200 170L300 148L318 220L218 244L200 170Z" fill="#E1E6DF"/>
+<path d="M-10 180L403 80M-10 330L403 235M-10 500L403 410M40 -240L230 632M170 -240L360 632M-10 -15L290 -90M300 -110L403 170" stroke-width="16" stroke="white"/>
+<path d="M-10 410L403 318M-10 250L403 155M110 -240L295 632M-20 -30L140 632" stroke-width="7" stroke="white"/>
+<path d="M98 27L133 145L196 131L230 280L292 265L330 438" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke="#0B7A43"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_2603_5838">
+<path d="M0 32C0 14.3269 14.3269 0 32 0H313C330.673 0 345 14.3269 345 32V348C345 365.673 330.673 380 313 380H32C14.3269 380 0 365.673 0 348V32Z" fill="white"/>
+</clipPath>
+<clipPath id="clip1_2603_5838">
+<rect width="393" height="392" fill="white"/>
+</clipPath>
+</defs>
+</svg>

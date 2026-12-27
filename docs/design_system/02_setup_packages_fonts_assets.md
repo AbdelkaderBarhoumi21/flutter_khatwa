@@ -6,6 +6,7 @@
 | `pubspec.yaml` | add packages, font, assets |
 | `assets/fonts/ReadexPro-Regular.ttf`, `-Medium.ttf`, `-SemiBold.ttf` | new |
 | `assets/brand/khatwa_mark.svg` | new, exported from Figma |
+| `assets/illustrations/**`, `assets/placeholders/**` | new, 26 SVGs exported from Figma (below) |
 
 ## Packages for the design system
 
@@ -74,6 +75,28 @@ Figma: *Three steps and a dot: a staircase that also reads as the Arabic letter 
 3. Save it as `assets/brand/khatwa_mark.svg`.
 
 `KhatwaLogo` colors it with `ColorFilter`, so one file serves white screens and the green header (doc 11).
+
+## Illustrations and placeholders
+
+The screens use 26 drawn pictures, each in a Figma layer named **Art frame**. They were exported as SVG and sorted by what they become in the app:
+
+```text
+assets/
+  illustrations/            ship in the app as they are
+    onboarding/             onboarding_1_camera, onboarding_2_coach, onboarding_3_runs
+    subscription/           khatwa_plus
+    training/               exercise_detail
+    sharing/                opened_from_link
+  placeholders/             stand-ins for content the app gets at runtime
+    people/                 coach photos, call and live-class faces -> real photos and camera
+    maps/                   gym, arrival, run and offline-map previews -> a map widget
+    qr/                     day pass, gym poster, invite -> a QR code generated in the app
+```
+
+- Show them with `SvgPicture.asset(path)`; they are pure vectors (no bitmaps) and scale to any size.
+- Their colors are the `illustration/*` and `map/*` tokens. Illustration colors do not change with the theme (doc 05), so one file serves light and dark.
+- Use placeholders only in mocks, the gallery and early screens, until the real data source exists. Never ship a placeholder where real data belongs.
+- To export again: Figma, **Screens English**, search layers for `Art frame`, select all results, add an SVG export, **Export 26 layers**. Each SVG holds its node id (`clip0_<node id>`), which tells you which screen it came from.
 
 ## App icon and splash (later)
 
