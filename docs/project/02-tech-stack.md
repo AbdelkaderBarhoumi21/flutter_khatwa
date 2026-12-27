@@ -39,7 +39,7 @@ Add the other packages of [khatwa-docs/12](../khatwa-docs/12-setup-testing-relea
 
 ## `pubspec.yaml`: the `flutter:` section
 
-After `flutter pub add`, replace the `flutter:` section at the bottom of `pubspec.yaml` with this. It turns on localization code generation, and declares the font and the logo.
+After `flutter pub add`, replace the `flutter:` section at the bottom of `pubspec.yaml` with this. Add the `fonts:` block only once the `.ttf` files are in `assets/fonts/`: a declared font file that is missing breaks the build. It turns on localization code generation, and declares the font and the logo.
 
 ```yaml
 flutter:
@@ -73,6 +73,11 @@ Strict analysis catches mistakes while you type. Replace the file with:
 ```yaml
 include: package:flutter_lints/flutter.yaml
 
+# riverpod_lint runs as an analysis_server_plugin. Keep this version equal
+# to the riverpod_lint version in pubspec.yaml.
+plugins:
+  riverpod_lint: ^3.2.0
+
 analyzer:
   exclude:
     - build/**
@@ -84,8 +89,6 @@ analyzer:
     strict-casts: true
     strict-inference: true
     strict-raw-types: true
-  plugins:
-    - riverpod_lint
 
 linter:
   rules:
@@ -101,7 +104,7 @@ linter:
     - use_super_parameters
 ```
 
-The way `riverpod_lint` plugs into the analyzer changed between versions. If the `plugins` line gives a warning, follow the install section of [riverpod_lint on pub.dev](https://pub.dev/packages/riverpod_lint).
+riverpod_lint 3 is an `analysis_server_plugin`: it goes in a top-level `plugins:` map with its version, not under `analyzer:`. See the install section of [riverpod_lint on pub.dev](https://pub.dev/packages/riverpod_lint).
 
 ## Folders
 
