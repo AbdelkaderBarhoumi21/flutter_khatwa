@@ -234,7 +234,7 @@ A `Stack`: a `brand/deep` box 200 high with 32 bottom corners at the back, and t
 
 ## Motion
 
-Short and calm: 150 to 220 ms, `Curves.easeOutCubic`. The active tab grows into a pill, steps fill in, and sheets slide up. Respect `MediaQuery.disableAnimationsOf(context)`.
+Short and calm: 150 to 220 ms, `Curves.easeOutCubic`. The active tab grows into a pill, steps fill in, and sheets slide up. Respect the phone's animation settings with `AppMotion.of(context)`.
 
 ## Check your work
 

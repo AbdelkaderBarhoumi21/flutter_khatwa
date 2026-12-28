@@ -27,7 +27,8 @@ Figma, Bottom nav: *The active tab grows into a pill (AnimatedContainer in Flutt
 ## Why
 - **Shadows are blur values, not pixels**, so they are not scaled. Two shadows only: a design with many elevations looks noisy.
 - **Motion is short and calm.** 150 to 220 ms with an ease-out curve.
-- **`AppMotion.of(context, duration)`** returns `Duration.zero` when the user turned animations off in the phone's accessibility settings. Every animation in the app uses it.
+- **`AppMotion.of(context, duration)`** returns `Duration.zero` when the user turned animations off in the phone's accessibility settings. Every animation in the app uses it; a looping animation checks `AppMotion.isOff(context)`.
+- **It checks two flags.** `disableAnimations` covers settings such as Android's *Remove animations*. iPhone's *Reduce Motion* is a separate flag, `reduceMotion` (iOS only), which `MediaQuery` does not expose, so it is read from the view's `platformDispatcher`. That read does not rebuild the widget by itself: a change in the setting applies at the next build.
 
 ### `lib/core/design_system/tokens/app_shadows.dart`
 
@@ -69,11 +70,16 @@ abstract final class AppMotion {
 
   static const Curve curve = Curves.easeOutCubic;
 
-  /// Returns [Duration.zero] when the user turned animations off
-  /// in the phone settings, otherwise [duration].
-  static Duration of(BuildContext context, [Duration duration = normal]) {
-    return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
-  }
+  /// Whether the user turned animations off in the phone settings.
+  static bool isOff(BuildContext context) =>
+      // Android "Remove animations" and similar.
+      MediaQuery.disableAnimationsOf(context) ||
+      // iPhone "Reduce Motion" is a separate flag.
+      View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
+
+  /// Returns [Duration.zero] when animations are off, otherwise [duration].
+  static Duration of(BuildContext context, [Duration duration = normal]) =>
+      isOff(context) ? Duration.zero : duration;
 }
 ```
 

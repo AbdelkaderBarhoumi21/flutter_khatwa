@@ -65,7 +65,7 @@ class _SkeletonCardState extends State<SkeletonCard>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (AppMotion.isOff(context)) {
       _pulse.value = 1;
     } else if (!_pulse.isAnimating) {
       _pulse.repeat(reverse: true);
