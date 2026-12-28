@@ -14,11 +14,11 @@
 flutter pub add flutter_screenutil material_symbols_icons flutter_svg
 ```
 
-| Package | Version (Dec 2026) | Why |
-|---|---|---|
-| `flutter_screenutil` | 5.9.3 | Scales every Figma number from the 393 × 852 frame to the real screen (`.w .h .r .sp`) |
-| `material_symbols_icons` | 4.2960.0 | Material Symbols Rounded, the icon font of Figma |
-| `flutter_svg` | 2.6.0 | The logo mark is an SVG |
+| Package                  | Version (Dec 2026) | Why                                                                                    |
+| ------------------------ | ------------------ | -------------------------------------------------------------------------------------- |
+| `flutter_screenutil`     | 5.9.3              | Scales every Figma number from the 393 × 852 frame to the real screen (`.w .h .r .sp`) |
+| `material_symbols_icons` | 4.2960.0           | Material Symbols Rounded, the icon font of Figma                                       |
+| `flutter_svg`            | 2.6.0              | The logo mark is an SVG                                                                |
 
 All other packages of the app are in [project/02](../project/02-tech-stack.md).
 
