@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "design_system/04_app_sizes.md",
+                "file": "design_system/05_colors.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "04_app_sizes"
+              "title": "05_colors"
             }
           }
         ]
@@ -102,7 +102,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "design_system/04_app_sizes.md",
+                "file": "design_system/05_colors.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -121,7 +121,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "design_system/04_app_sizes.md",
+                "file": "design_system/05_colors.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -164,7 +164,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "design_system/04_app_sizes.md",
+                "file": "design_system/05_colors.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -193,6 +193,7 @@
   },
   "active": "e3c59132ffb3578b",
   "lastOpenFiles": [
+    "design_system/04_app_sizes.md",
     "design_system/05_colors.md",
     "design_system/03_design_size_and_screenutil.md",
     "design_system/02_setup_packages_fonts_assets.md",
