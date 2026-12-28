@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:khatwa/core/design_system/tokens/app_sizes.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// Every icon the app uses, named by meaning, not by shape.
@@ -230,4 +231,48 @@ abstract final class AppIcons {
     openExternal,
     trendDown,
   };
+}
+
+class AppIcon extends StatelessWidget {
+  const AppIcon(
+    this.icon, {
+    this.size,
+    this.color,
+    this.filled = false,
+    this.semanticLabel,
+    super.key,
+  });
+  final IconData icon;
+
+  /// Defaults to 24 (`Icon/24`), scaled with `.r`.
+  final double? size;
+
+  /// Defaults to the surrounding [IconTheme] color.
+  final Color? color;
+
+  /// Material Symbols can be outlined (0) or filled (1).
+  final bool filled;
+
+  /// Give a label when the icon is alone and means something.
+  /// Leave it empty when text next to it says the same.
+  final String? semanticLabel;
+  @override
+  Widget build(BuildContext context) {
+    final size = this.size ?? AppSizes.icon24;
+    final Widget glyph = Icon(
+      icon,
+      size: size,
+      color: color,
+      fill: filled ? 1 : 0,
+      weight: 400,
+      grade: 0,
+      opticalSize: size,
+      semanticLabel: semanticLabel,
+    );
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    if (isRtl && AppIcons.directional.contains(icon)) {
+      return Transform.flip(flipX: true, child: glyph);
+    }
+    return glyph;
+  }
 }
