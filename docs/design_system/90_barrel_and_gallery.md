@@ -21,6 +21,7 @@ Screens write `import 'package:khatwa/core/design_system/design_system.dart';` a
 /// ```
 library;
 
+export 'assets/app_assets.dart';
 export 'icons/app_icon.dart';
 export 'icons/app_icons.dart';
 export 'theme/app_color_scheme.dart';
@@ -36,7 +37,7 @@ export 'tokens/app_motion.dart';
 export 'tokens/app_shadows.dart';
 export 'tokens/app_sizes.dart';
 export 'tokens/app_typography.dart';
-export 'widgets/brand/khatwa_logo.dart';
+export 'widgets/brand/app_logo.dart';
 export 'widgets/buttons/app_button.dart';
 export 'widgets/buttons/app_icon_button.dart';
 export 'widgets/call/call_button.dart';

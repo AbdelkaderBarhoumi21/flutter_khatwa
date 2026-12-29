@@ -15,7 +15,7 @@
 | Banner | tinted box, icon without circle | neutral `bg/raised` card, only the round icon is tinted, one line of text (doc 60) |
 | State message | had up to two buttons | no buttons; buttons go in the screen footer (doc 61, `FailureView`) |
 | State message, empty | grey tile | icon without a tile |
-| Logo | horizontal, stacked | adds **mark only** (now `KhatwaLogoLayout.mark`, doc 11) |
+| Logo | horizontal, stacked | adds **mark only** (now `AppLogoLayout.mark`, doc 11) |
 | Responsive | `WindowSize`, `ResponsiveCenter` | `flutter_screenutil` with `AppSizes` (docs 03-04) |
 
 ## Changed after the Figma update (26 December 2026)

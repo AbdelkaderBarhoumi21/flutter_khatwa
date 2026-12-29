@@ -149,7 +149,7 @@ Build these first. Together they make most screens.
 
 | Figma component | Flutter widget | Options |
 |---|---|---|
-| Logo | `KhatwaLogo` | tone (brand, inverse), layout (row, row large, stacked, mark) |
+| Logo | `AppLogo` | tone (brand, inverse), layout (row, row large, stacked, mark) |
 | Button | `AppButton` | style (primary, secondary, ghost, outline, danger, inverse, wallet), icon, `isLoading` |
 | Icon button | `AppIconButton` | style, icon, label for screen readers |
 | Bottom nav | `AppBottomNav` | current index |

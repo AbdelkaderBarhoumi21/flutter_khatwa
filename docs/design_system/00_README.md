@@ -57,7 +57,7 @@ Widgets ...................... AppButton, AppListRow, CoachCard...           doc
 ### Brand (Figma group: 3 components)
 | # | Doc | Figma | Widget |
 |---|---|---|---|
-| 11 | [11_logo.md](11_logo.md) | Logo | `KhatwaLogo` |
+| 11 | [11_logo.md](11_logo.md) | Logo | `AppLogo` |
 | 12 | [12_photo_and_avatar.md](12_photo_and_avatar.md) | Photo, Avatar | `PersonPhoto`, `PersonAvatar` |
 
 ### Actions (Figma group: 6 components)

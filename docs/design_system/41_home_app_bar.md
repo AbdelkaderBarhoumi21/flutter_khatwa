@@ -12,7 +12,7 @@ Figma (Navigation): *Deep sits in the green Home header, which stays pinned whil
 | Part | Value | Dart |
 |---|---|---|
 | Bar | 345 × 48, space between, properties Dir, Style, Show unread | `Row` + `Spacer`, height from its children (48) |
-| Logo | Row large: mark 40, Title 24 | `KhatwaLogoLayout.rowLarge` (doc 11) |
+| Logo | Row large: mark 40, Title 24 | `AppLogoLayout.rowLarge` (doc 11) |
 | Bell | circle 48, icon 24 | `AppSizes.r48`, `AppSizes.icon24` |
 | Unread dot | 8, 12 from top and end | `AppSizes.r8`, `AppSizes.h12`, `AppSizes.w12` |
 | Photo | 48 | `PersonPhotoSize.header` (doc 12) |
@@ -37,7 +37,7 @@ import '../../icons/app_icon.dart';
 import '../../icons/app_icons.dart';
 import '../../theme/theme_context.dart';
 import '../../tokens/app_sizes.dart';
-import '../brand/khatwa_logo.dart';
+import '../brand/app_logo.dart';
 import '../display/person_photo.dart';
 
 /// Figma Home app bar `Style` property.
@@ -85,10 +85,10 @@ class HomeAppBar extends StatelessWidget {
     return Row(
       spacing: AppSizes.w12,
       children: [
-        KhatwaLogo(
+        AppLogo(
           wordmark: wordmark,
-          layout: KhatwaLogoLayout.rowLarge,
-          tone: isDeep ? KhatwaLogoTone.inverse : KhatwaLogoTone.brand,
+          layout: AppLogoLayout.rowLarge,
+          tone: isDeep ? AppLogoTone.inverse : AppLogoTone.brand,
         ),
         const Spacer(),
         _BellButton(
