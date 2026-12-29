@@ -17,7 +17,6 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         // themeMode: ThemeMode.system, from theme_mode_provider.dart
-
         builder: (context, child) => MediaQuery.withClampedTextScaling(
           maxScaleFactor: AppLayout.maxTextScale,
           child: child!,
